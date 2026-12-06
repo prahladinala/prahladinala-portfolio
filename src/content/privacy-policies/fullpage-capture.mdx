@@ -6,72 +6,90 @@ category: Browser Extension
 badge: Chrome / Browser Extension
 lastUpdated: November 8, 2026
 effectiveDate: November 8, 2026
-summary: FullPage Capture - Smart Screenshot & Editor operates with a 100% client-side architecture. The extension does not collect, transmit, sell, or rent your personal data, browsing history, or screenshots. All captures and annotations stay strictly in your local browser storage.
+summary: FullPage Capture - Smart Screenshot & Editor operates with a 100% client-side privacy-by-design architecture. The extension does not collect, transmit, sell, or rent your personal data, and all screenshots and annotations remain exclusively in your browser's local IndexedDB and Chrome Storage.
 contactEmail: prahladjngp@gmail.com
 contactUrl: https://prahladinala.in/#contact
 keyPoints:
   - title: 100% Client-Side Architecture
-    description: Operates completely within your local browser. Zero remote backend servers or cloud databases.
+    description: Operates completely within your local browser. Zero remote backend servers, tracking servers, or cloud storage systems.
   - title: Zero Personal Data Collection
-    description: No collection or transmission of personal info, IP addresses, browsing history, form data, or cookies.
+    description: No collection or transmission of personal info, IP addresses, browsing history, form submissions, passwords, or cookies.
   - title: Local Storage Only
-    description: All screenshots and annotations are stored exclusively in your browser’s local IndexedDB and Chrome Storage.
-  - title: Transparent Permissions
-    description: Permissions are strictly limited to viewport measurement, scrolling capture, local file saving, and canvas stitching.
+    description: All captured screenshots, thumbnails, and annotations are saved exclusively in local IndexedDB (FullPageCapture_DB) and Chrome Storage.
+  - title: Minimal Permissions Only
+    description: Strictly limited to activeTab, scripting, storage, downloads, and contextMenus—no unnecessary or broad host permissions.
 ---
 
 # Privacy Policy for FullPage Capture
 
-**Product:** FullPage Capture - Smart Screenshot & Editor  
-**Developer:** Prahlad Inala  
-**Last updated:** November 8, 2026  
-**Effective Date:** November 8, 2026
+**Last updated:** November 8, 2026
 
-FullPage Capture - Smart Screenshot & Editor ("we", "our", or "the extension") is committed to protecting your privacy. This policy explains our data practices.
+**FullPage Capture - Smart Screenshot & Editor** ("we", "our", or "the extension") is committed to protecting your privacy. This Privacy Policy explains our practices regarding user data, permissions, and data protection.
 
 ---
 
-## 1. 100% Client-Side Architecture
+## 1. Privacy-First Philosophy: 100% Client-Side
 
-- **No Remote Servers:** The extension operates entirely within your local browser. There are no backend servers or cloud databases operated by us.
-- **No Personal Data Collection:** We do not collect, transmit, sell, or rent your personal information, IP addresses, browsing history, form submissions, passwords, or cookies.
-- **No Third-Party Analytics:** We do not include telemetry scripts, Google Analytics, or tracking SDKs.
-- **No Account Registration:** No sign-up, login, or email address required.
-- **Local Storage Only:** All captured screenshots and annotations are stored exclusively in your browser’s local IndexedDB and Chrome Storage. They never leave your device unless you choose to export them.
+FullPage Capture is built with a strict **privacy-by-design** architecture:
+
+- **No Remote Servers:** The extension operates entirely within your local browser. There are no external backend servers, tracking servers, or cloud storage systems operated by us.
+- **No Personal Data Collection:** We do not collect, transmit, sell, or rent your personal information, IP addresses, browsing history, form submissions, passwords, or session cookies.
+- **No Third-Party Analytics:** We do not include Google Analytics, Mixpanel, Sentry, or any third-party telemetry scripts.
+- **No Account Registration:** FullPage Capture does not require you to sign up, log in, or provide an email address.
+- **Local Storage Only:** All captured screenshots, thumbnails, and annotations are saved exclusively in your browser’s local IndexedDB and Chrome Storage. They never leave your device unless you explicitly export or download them.
 
 ---
 
 ## 2. Permissions Justification
 
-The extension requests only the minimum Chrome permissions required to perform screenshot captures and local file exports:
+In compliance with Google Chrome Web Store Developer Program Policies, FullPage Capture requests only the minimal set of permissions strictly necessary to perform screenshot and annotation functions:
 
-- **`activeTab`:** Grants temporary access to the active webpage when you invoke a capture action (popup click, hotkey, or context menu) to measure dimensions and capture visible pixels.
-- **`scripting`:** Injects scrolling helpers to systematically scroll down and stitch full-page screenshots, and to display the element selection overlay.
-- **`storage`:** Stores local user preferences (format, delay, filename template, download folder).
-- **`downloads`:** Saves exported screenshots, PDFs, or ZIP archives directly to your local computer upon request.
-- **`contextMenus`:** Creates right-click menu shortcuts ("Capture Full Webpage", "Capture Visible Area", "Capture Selected Area") for instant access.
-- **`offscreen`:** Used for Canvas pixel stitching and thumbnail generation in compliance with Manifest V3 background service worker guidelines.
-- **`host_permissions` (`http://*/*`, `https://*/*`):** Required by Chrome Manifest V3 `chrome.scripting` to coordinate scrolling on webpages the user chooses to screenshot. The extension never inspects, reads, or transmits webpage text or network traffic.
-
----
-
-## 3. Data Storage & User Control
-
-All screenshots are saved locally in the browser's IndexedDB. You maintain unilateral control over your captures:
-
-- You can delete individual captures or clear your entire history at any time from the Screenshot Gallery.
-- You can configure automatic retention pruning (e.g. 7 or 30 days) in Options.
-- Uninstalling the extension automatically purges all locally stored IndexedDB records and settings from your browser.
+| Permission     | Purpose & Technical Justification                                                                                                                                                                                                   |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab`    | Grants temporary access to the currently active webpage when you invoke a capture action (clicking the extension icon, using context menu, or pressing a shortcut). Used to measure viewport dimensions and capture visible pixels. |
+| `scripting`    | Used to inject helper scrolling routines (`content.js`) onto the active webpage to systematically scroll down and stitch full-page screenshots, and to show the element picker overlay.                                             |
+| `storage`      | Used to save user preferences locally (default image format, JPEG quality, custom filename template, download subfolder, auto-download preference).                                                                                 |
+| `downloads`    | Used exclusively to save exported screenshots, PDFs, or ZIP archives directly to your computer's local "Downloads" folder upon your request.                                                                                        |
+| `contextMenus` | Creates right-click menu shortcuts ("Capture Full Webpage", "Capture Visible Area", "Capture Selected Area", "Capture This Element") for instant access without opening the toolbar popup.                                          |
 
 ---
 
-## 4. Contact
+## 3. Data Storage & Retention
 
-If you have questions regarding this Privacy Policy or extension data practices, please contact us at:
+- **IndexedDB:** Screenshots and their annotations are stored in a local IndexedDB database named `FullPageCapture_DB` on your machine.
+- **User Control:** You can delete individual screenshots, clear your entire screenshot history at any time from the Screenshot Gallery, or configure automatic deletion (e.g., auto-delete captures older than 7, 30, or 90 days) in the Options page.
+- **Uninstalling:** If you uninstall the extension, all locally stored screenshots and settings are automatically purged by Chrome.
 
-- **Developer:** Prahlad Inala
-- **Email:** [prahladjngp@gmail.com](mailto:prahladjngp@gmail.com)
-- **Support:** Through the official Chrome Web Store support dashboard or [https://prahladinala.in/#contact](https://prahladinala.in/#contact)
+---
+
+## 4. Third-Party Libraries
+
+FullPage Capture utilizes only open-source, client-side libraries that run strictly inside your browser sandbox:
+
+- `React` & `Lucide React` (User Interface components)
+- `idb` (Lightweight IndexedDB wrapper)
+- `jspdf` (Client-side vector PDF generator)
+- `jszip` (Client-side zip archive packaging)
+
+None of these libraries make outbound network requests.
+
+---
+
+## 5. Children's Privacy
+
+FullPage Capture does not collect any personal information from anyone, including children under the age of 13.
+
+---
+
+## 6. Changes to this Policy
+
+We may update this Privacy Policy from time to time. Any changes will be posted in this document and updated in the Chrome Web Store extension listing.
+
+---
+
+## 7. Contact
+
+If you have questions or feedback regarding this Privacy Policy or the security of FullPage Capture, please open an issue on our GitHub repository or contact the developer via the Chrome Web Store support dashboard.
 
 ---
 
