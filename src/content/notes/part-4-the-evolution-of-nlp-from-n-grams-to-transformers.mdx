@@ -1,0 +1,117 @@
+---
+title: 'Part 4: The Evolution of NLP from N-grams to Transformers'
+draft: false
+description: 'Part 4: The Evolution of NLP from N-grams to Transformers'
+date: 2026-12-06
+updatedAt: 2026-12-06
+topic: artificial-intelligence
+difficulty: auto
+tags: []
+---
+Because approaches like **Bag of Words** do not preserve word order and provide very limited information about context, researchers developed better techniques to help machines process human language.
+
+In this part, let's explore how NLP evolved from simple word sequences to neural networks and, eventually, Transformers.
+
+### 1. N-grams
+
+An **N-gram** is a sequence of *N consecutive words* taken from a sentence. The letter **N** tells us how many consecutive words are considered together.
+
+**Formula for the number of N-grams:**
+
+\[
+Count = L - N + 1
+]
+
+Where:
+
+* (L) is the total number of words in the sentence.
+* (N) is the size of the N-gram.
+
+**Example:** *"I love learning NLP"* ((L = 4))
+
+* **Unigram (N = 1):** Each word is considered individually. (4 - 1 + 1 = 4). `[I], [love], [learning], [NLP]`
+* **Bigram (N = 2):** Every pair of consecutive words. (4 - 2 + 1 = 3). `[I love], [love learning], [learning NLP]`
+* **Trigram (N = 3):** Groups of three consecutive words. (4 - 3 + 1 = 2). `[I love learning], [love learning NLP]`
+* **Four-gram (N = 4):** The entire four-word sequence. (4 - 4 + 1 = 1). `[I love learning NLP]`
+
+**Why use N-grams?**
+
+N-grams preserve some local word order. For example, compare the phrases *"not good"*, *"very good"*, and *"good"*. A unigram model treats the words separately, while a bigram can capture combinations such as `"not good"`.
+
+**Limitation:** N-grams only consider a fixed-size window of nearby words. They can capture short phrases, but they struggle to represent relationships between words that are far apart in a long sentence. As N grows, the number of possible word combinations also grows quickly, making data sparse.\
+\
+![](/images/notes/part-4-the-evolution-of-nlp-from-n-grams-to-transformers/Gemini_Generated_Image_9bc7z09bc7z09bc7%20\(1\).png)
+
+### 2. RNN (Recurrent Neural Network)
+
+As NLP developed, researchers needed models that could process words in sequence and carry information from earlier words to later ones.
+
+A **Recurrent Neural Network (RNN)** is designed for sequential data. It processes one element at a time and passes information from its previous step through a hidden state.
+
+**The challenge with RNNs:**
+
+Consider this sentence:
+
+*"The boy who won the science competition finally received the award because he worked really hard."*
+
+To connect the word **"he"** with **"the boy"**, a model needs to retain information from earlier in the sentence.
+
+RNNs can carry information forward, but they often struggle to preserve useful information across long sequences. This is known as the **long-term dependency problem**. One reason is the vanishing gradient problem, which can make it difficult for a basic RNN to learn relationships across many time steps.\
+\
+![](/images/notes/part-4-the-evolution-of-nlp-from-n-grams-to-transformers/Gemini_Generated_Image_wnsexpwnsexpwnse%20\(1\).png)
+
+### 3. LSTM (Long Short-Term Memory)
+
+**LSTM (Long Short-Term Memory)** is a special type of RNN designed to remember important information for longer periods.
+
+It uses a memory mechanism and **three gates** to control information:
+
+* **Forget Gate:** Decides what information can be discarded.
+* **Input Gate:** Decides what new information should be stored.
+* **Output Gate:** Decides what information should be passed to the next step.
+
+These gates help an LSTM keep, update, or discard information as it processes a sequence. This makes LSTMs better than basic RNNs at learning many long-term dependencies, although they can still become difficult and computationally expensive to use with very long sequences.
+
+
+
+![](/images/notes/part-4-the-evolution-of-nlp-from-n-grams-to-transformers/Gemini_Generated_Image_xyb33oxyb33oxyb3%20\(1\).png)
+
+### 4. Transformers (2017)
+
+Transformers marked a major breakthrough in Natural Language Processing.
+
+In 2017, researchers at Google published a groundbreaking paper titled **"Attention Is All You Need"**, which introduced the Transformer architecture.
+
+Unlike RNNs, which process tokens sequentially, Transformers can process the tokens in a sequence in parallel during training. Their key innovation is **Self-Attention**, which helps the model calculate how much each token should relate to other tokens in the same sequence.
+
+**Why does Self-Attention matter?**
+
+Consider this sentence:
+
+*"The lion did not cross the river because it could not swim."*
+
+To interpret the sentence, a language model needs to connect **"it"** with **"the lion"**.
+
+Self-Attention allows the model to consider relationships between tokens across the sentence, rather than relying only on nearby words or carrying information step by step.
+
+This ability to model relationships across a sequence helped make Transformers highly effective for language tasks.
+
+The Transformer architecture became the foundation for many modern AI models, including GPT. GPT models use a **decoder-only Transformer** architecture, while other Transformer models use different designs.
+
+![](/images/notes/part-4-the-evolution-of-nlp-from-n-grams-to-transformers/Gemini_Generated_Image_93yi4p93yi4p93yi%20\(1\).png)
+
+
+
+**One important point:** Self-Attention does not guarantee that a model will always resolve a pronoun correctly. It gives the model a mechanism to learn and represent relationships between tokens.
+
+---
+
+### Key takeaway
+
+N-grams capture relationships between nearby words. RNNs process sequences and carry information forward. LSTMs improve the ability to retain important information, while Transformers use Self-Attention to model relationships across a sequence.
+
+This evolution helped create the foundation for modern Large Language Models (LLMs).
+
+### What's next?
+
+In the next part, we'll explore how Large Language Models actually work — from tokenization and embeddings to Self-Attention, next-token prediction, training and inference.
