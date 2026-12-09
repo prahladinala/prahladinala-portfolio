@@ -26,11 +26,10 @@ import {
   FileText,
   MessageCircle,
 } from "lucide-react";
-import { Linkedin, Twitter } from "@/components/icons";
+import { ChromeLogo, Linkedin, Twitter } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle-v2";
-import { ChromeLogo } from "@/components/projects/universal-pdf-exporter-landing";
 import { cn } from "@/lib/utils";
 
 // Extension Config

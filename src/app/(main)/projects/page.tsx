@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, ExternalLink, Sparkles, ArrowRight } from "lucide-react";
-import { Github } from "@/components/icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  ExternalLink,
+  Sparkles,
+} from "lucide-react";
 import { getProjects } from "@/lib/keystatic-data";
 import { SITE_CONFIG } from "@/config/constants";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle-v2";
-import { ChromeLogo } from "@/components/projects/universal-pdf-exporter-landing";
+import { ChromeLogo } from "@/components/icons";
+import { ProjectsDirectory } from "@/components/projects/projects-directory";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -60,46 +65,93 @@ export default function ProjectsIndexPage() {
   );
 
   const otherProjects = projects.filter((p) => p.id !== aiExporterProject?.id);
+  const shippedCount = projects.filter((p) => Boolean(p.liveUrl)).length;
+  const extensionCount = projects.filter((p) =>
+    p.tags.some((t) => t.toLowerCase().includes("extension")),
+  ).length;
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 max-w-6xl">
-      <Script
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 max-w-6xl">
+      <script
         id="projects-collection-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
 
-      {/* Top Bar with Breadcrumbs & Theme Toggle */}
-      <div className="flex items-center justify-between gap-4 mb-8">
-        <div className="flex items-center text-sm font-medium text-muted-foreground">
+      {/* Top Bar with Breadcrumbs, Portfolio Shortcut & Theme Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-10 pb-4 border-b border-border/50">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center text-sm font-medium text-muted-foreground"
+        >
           <Link href="/" className="hover:text-primary transition-colors">
             Home
           </Link>
           <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
           <span className="text-foreground font-semibold">Projects</span>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Portfolio</span>
+          </Link>
+          <ThemeToggle />
         </div>
-        <ThemeToggle />
       </div>
 
       {/* Hero Header */}
-      <div className="mb-14">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Curated Software Works</span>
+      <div className="mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Curated Software Works</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground mb-4">
+            Projects &amp; Developer Tools
+          </h1>
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            Production web applications, browser extensions, and developer
+            utilities built with a focus on speed, clean craft, and user
+            privacy.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground mb-4">
-          Projects &amp; Developer Tools
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-          Production applications, browser extensions, and developer utilities
-          designed with a relentless focus on performance, aesthetics, and user
-          privacy.
-        </p>
+
+        {/* Scannable Directory Summary Strip */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div className="rounded-2xl border border-border bg-card px-4 py-3 text-center">
+            <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
+              {projects.length}
+            </div>
+            <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              Total Works
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card px-4 py-3 text-center">
+            <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
+              {shippedCount}
+            </div>
+            <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              Shipped Live
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card px-4 py-3 text-center">
+            <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
+              {extensionCount}
+            </div>
+            <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              Extensions
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* SPOTLIGHT HERO: Universal AI Chat PDF Exporter */}
-      <div className="relative w-full rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-primary/5 border border-primary/30 p-8 sm:p-10 mb-16 shadow-xl group">
-        <div className="flex flex-col lg:flex-row items-center gap-8">
+      <div className="relative w-full rounded-3xl overflow-hidden bg-gradient-to-br from-card via-card to-primary/5 border border-primary/25 p-6 sm:p-10 mb-16 shadow-lg group">
+        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-10">
           <div className="flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/25 mb-4">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -108,7 +160,7 @@ export default function ProjectsIndexPage() {
               <span>Chrome Extension</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground mb-3">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground mb-3">
               Universal AI Chat PDF Exporter
             </h2>
 
@@ -119,15 +171,15 @@ export default function ProjectsIndexPage() {
               runs locally in your browser.
             </p>
 
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="flex flex-wrap gap-2 mb-7">
               <Badge variant="secondary">Chrome Extension</Badge>
               <Badge variant="secondary">TypeScript</Badge>
               <Badge variant="secondary">React</Badge>
               <Badge variant="secondary">Local-First</Badge>
-              <Badge variant="secondary">Zero-Loss Capture</Badge>
+              <Badge variant="secondary">Manifest V3</Badge>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/projects/universal-ai-chat-pdf-exporter"
                 className={cn(
@@ -154,108 +206,25 @@ export default function ProjectsIndexPage() {
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2 aspect-video rounded-2xl overflow-hidden border border-border/80 shadow-2xl relative bg-muted group-hover:scale-[1.01] transition-transform duration-300">
+          <Link
+            href="/projects/universal-ai-chat-pdf-exporter"
+            aria-label="Explore Universal AI Chat PDF Exporter landing page"
+            className="w-full lg:w-1/2 aspect-video rounded-2xl overflow-hidden border border-border/80 shadow-xl relative bg-muted group-hover:scale-[1.01] transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <Image
               src="/images/projects/universal-ai-chat-pdf-exporter/renderer-dark-framed.png"
               alt="Universal AI Chat PDF Exporter Dark Theme"
               fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
               priority
             />
-          </div>
+          </Link>
         </div>
       </div>
 
-      {/* ALL PROJECTS GRID */}
-      <div>
-        <h3 className="text-2xl font-bold tracking-tight mb-6">
-          All Applications
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {otherProjects.map((project) => (
-            <div
-              key={project.id}
-              className="flex flex-col h-full bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/50 transition-all hover:-translate-y-1 shadow-xs group"
-            >
-              <div className="relative aspect-video bg-muted border-b border-border overflow-hidden">
-                {project.image ? (
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-muted to-background/50 flex items-center justify-center">
-                    <span className="text-4xl opacity-20">🚀</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-6 flex flex-col flex-1">
-                <h4 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                  {project.title}
-                </h4>
-                <p className="text-muted-foreground text-sm mb-6 flex-1">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tags.slice(0, 3).map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded-md"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                  {project.tags.length > 3 && (
-                    <span className="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded-md">
-                      +{project.tags.length - 3}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-border/60">
-                  <Link
-                    href={`/projects/${project.id}`}
-                    className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-                  >
-                    <span>Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-
-                  <div className="flex items-center gap-2">
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
-                        title="Live App"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
-                        title="GitHub"
-                      >
-                        <Github className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Filterable Project Directory */}
+      <ProjectsDirectory projects={otherProjects} />
     </div>
   );
 }

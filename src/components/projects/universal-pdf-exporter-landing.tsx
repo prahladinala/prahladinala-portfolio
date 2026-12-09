@@ -27,7 +27,7 @@ import {
   Send,
   MessageCircle,
 } from "lucide-react";
-import { Linkedin, Twitter } from "@/components/icons";
+import { ChromeLogo, Linkedin, Twitter } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle-v2";
@@ -36,38 +36,6 @@ import { cn } from "@/lib/utils";
 
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/universal-ai-chat-pdf-exp/encgjibigfmpfagdialjgobjocaooacd?authuser=0&hl=en";
-
-// Authentic Google Chrome Vector Logo (Google 4-Color Geometry)
-export function ChromeLogo({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle cx="12" cy="12" r="10" fill="#ffffff" />
-      {/* Red Pinwheel Sector */}
-      <path
-        d="M12 2C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A6 6 0 0 1 12 6h9.948A12.001 12.001 0 0 0 12 2z"
-        fill="#EA4335"
-      />
-      {/* Green Pinwheel Sector */}
-      <path
-        d="M2.632 4.501A11.968 11.968 0 0 0 0 12c0 5.482 3.676 10.106 8.683 11.517l3.952-6.845a6 6 0 0 1-5.698-3.328L2.632 4.501z"
-        fill="#34A853"
-      />
-      {/* Yellow Pinwheel Sector */}
-      <path
-        d="M12.635 16.672a6 6 0 0 1-2.697-.643l-3.953 6.845A11.97 11.97 0 0 0 12 24c6.627 0 12-5.373 12-12 0-.34-.015-.675-.043-1.008H13.95a5.99 5.99 0 0 1-1.315 5.68z"
-        fill="#FBBC05"
-      />
-      {/* Center White Ring and Blue Circle */}
-      <circle cx="12" cy="12" r="5" fill="#ffffff" />
-      <circle cx="12" cy="12" r="4" fill="#1A73E8" />
-    </svg>
-  );
-}
 
 // Framed Screenshots with Dark Theme Aesthetics & Window Frames
 const SCREENSHOT_TABS = [
