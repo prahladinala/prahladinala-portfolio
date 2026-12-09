@@ -2,15 +2,19 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
 import { FeaturedProject } from "./featured-project";
 import { ProjectCard } from "./project-card";
-import { ProjectModal } from "./project-modal";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/lib/keystatic-data";
+
+const ProjectModal = dynamic(
+  () => import("./project-modal").then((mod) => mod.ProjectModal),
+  { ssr: false },
+);
 
 export function ProjectsSection({ projects }: { projects: Project[] }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -68,28 +72,16 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
         </div>
 
         {/* Project Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
-              >
-                <ProjectCard
-                  project={project}
-                  onSelect={() => setSelectedProject(project)}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProjects.map((project) => (
+            <div key={project.id} className="animate-in fade-in duration-200">
+              <ProjectCard
+                project={project}
+                onSelect={() => setSelectedProject(project)}
+              />
+            </div>
+          ))}
+        </div>
 
         {filteredProjects.length === 0 && (
           <div className="text-center py-20 text-muted-foreground">
@@ -112,10 +104,12 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
         </div>
 
         {/* Quick View & Case Study Modal */}
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Terminal, X, Maximize2, Minus } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 
@@ -11,13 +11,21 @@ type HistoryItem = {
   content: React.ReactNode;
 };
 
-export function TerminalWidget() {
+export function TerminalWidget({
+  defaultOpen = false,
+}: {
+  defaultOpen?: boolean;
+}) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<HistoryItem[]>([
-    { id: "init-1", type: "output", content: 'Welcome to PrahladOS v2.0.26' },
-    { id: "init-2", type: "output", content: 'Type "help" to see available commands.' }
+    { id: "init-1", type: "output", content: "Welcome to PrahladOS v2.0.26" },
+    {
+      id: "init-2",
+      type: "output",
+      content: 'Type "help" to see available commands.',
+    },
   ]);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -40,32 +48,43 @@ export function TerminalWidget() {
 
   const handleCommand = (cmd: string) => {
     const trimmedCmd = cmd.trim().toLowerCase();
-    
-    setHistory(prev => [...prev, { id: Date.now().toString(), type: "input", content: cmd }]);
-    
+
+    setHistory((prev) => [
+      ...prev,
+      { id: Date.now().toString(), type: "input", content: cmd },
+    ]);
+
     let output: React.ReactNode = "";
-    
+
     switch (trimmedCmd) {
       case "help":
         output = (
           <div className="text-green-400">
             <div>Available commands:</div>
             <div className="grid grid-cols-[100px_1fr] gap-2 mt-2">
-              <span className="text-primary">help</span><span>Show this message</span>
-              <span className="text-primary">about</span><span>Brief intro about me</span>
-              <span className="text-primary">skills</span><span>List my top technical skills</span>
-              <span className="text-primary">resume</span><span>Open my resume in a new tab</span>
-              <span className="text-primary">contact</span><span>Scroll to contact section</span>
-              <span className="text-primary">clear</span><span>Clear the terminal</span>
+              <span className="text-primary">help</span>
+              <span>Show this message</span>
+              <span className="text-primary">about</span>
+              <span>Brief intro about me</span>
+              <span className="text-primary">skills</span>
+              <span>List my top technical skills</span>
+              <span className="text-primary">resume</span>
+              <span>Open my resume in a new tab</span>
+              <span className="text-primary">contact</span>
+              <span>Scroll to contact section</span>
+              <span className="text-primary">clear</span>
+              <span>Clear the terminal</span>
             </div>
           </div>
         );
         break;
       case "about":
-        output = "I'm Prahlad, a Software Engineer specializing in Guidewire, React, Next.js, and TypeScript. Building robust enterprise applications and minimalist digital experiences.";
+        output =
+          "I'm Prahlad, a Software Engineer specializing in Guidewire, React, Next.js, and TypeScript. Building robust enterprise applications and minimalist digital experiences.";
         break;
       case "skills":
-        output = "Frontend: React, Next.js, TypeScript, Tailwind | Backend: Node.js, Express | Niche: Guidewire Jutro";
+        output =
+          "Frontend: React, Next.js, TypeScript, Tailwind | Backend: Node.js, Express | Niche: Guidewire Jutro";
         break;
       case "resume":
         output = "Navigating to resume download page...";
@@ -87,10 +106,18 @@ export function TerminalWidget() {
       case "":
         return;
       default:
-        output = <span className="text-red-400">Command not found: {cmd}. Type "help" for a list of commands.</span>;
+        output = (
+          <span className="text-red-400">
+            Command not found: {cmd}. Type &quot;help&quot; for a list of
+            commands.
+          </span>
+        );
     }
 
-    setHistory(prev => [...prev, { id: Date.now().toString() + "-out", type: "output", content: output }]);
+    setHistory((prev) => [
+      ...prev,
+      { id: Date.now().toString() + "-out", type: "output", content: output },
+    ]);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -121,20 +148,37 @@ export function TerminalWidget() {
             {/* Terminal Header */}
             <div className="flex items-center justify-between px-4 py-2 bg-[#1a1a1a] border-b border-[#333]">
               <div className="flex gap-2">
-                <button onClick={() => setIsOpen(false)} className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600" aria-label="Close terminal" />
-                <button className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-600" aria-label="Minimize terminal" />
-                <button className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600" aria-label="Maximize terminal" />
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600"
+                  aria-label="Close terminal"
+                />
+                <button
+                  className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-600"
+                  aria-label="Minimize terminal"
+                />
+                <button
+                  className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600"
+                  aria-label="Maximize terminal"
+                />
               </div>
-              <div className="text-[#888] text-xs font-semibold">guest@prahlad-os:~</div>
+              <div className="text-[#888] text-xs font-semibold">
+                guest@prahlad-os:~
+              </div>
               <div className="w-10"></div> {/* Spacer for alignment */}
             </div>
 
             {/* Terminal Body */}
-            <div 
+            <div
               ref={scrollRef}
               className="p-4 h-[300px] overflow-y-auto text-gray-300 scroll-smooth hide-scrollbar"
               onClick={() => inputRef.current?.focus()}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.focus(); } }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  inputRef.current?.focus();
+                }
+              }}
               role="textbox"
               tabIndex={0}
               aria-label="Terminal output area"

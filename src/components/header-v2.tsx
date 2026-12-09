@@ -1,20 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import { ThemeToggle } from "@/components/theme-toggle-v2";
 import { NAV_LINKS } from "@/config/constants";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { Menu, ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
+
+const MobileNavSheet = dynamic(() => import("./mobile-nav-sheet"), {
+  ssr: false,
+});
 
 export function Header({
   enableNotes = true,
@@ -25,11 +23,22 @@ export function Header({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [activeSection, setActiveSection] = useState("home");
+  const [scrollSection, setScrollSection] = useState("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
 
-  const navLinks = NAV_LINKS.filter((l) => enableNotes || l.title !== "Notes");
+  const activeSection =
+    pathname === "/"
+      ? scrollSection
+      : pathname?.startsWith("/notes")
+        ? "notes"
+        : "";
+
+  const navLinks = useMemo(
+    () => NAV_LINKS.filter((l) => enableNotes || l.title !== "Notes"),
+    [enableNotes],
+  );
 
   useEffect(() => {
     if (
@@ -42,36 +51,50 @@ export function Header({
       return;
     }
 
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-
-      // Determine active section based on scroll position
-      if (pathname === "/") {
-        const sections = navLinks
-          .map((link) => link.href.split("#")[1])
-          .filter(Boolean);
-
-        let current = "home";
-        for (const section of sections) {
-          const element = document.getElementById(section);
-          if (element && window.scrollY >= element.offsetTop - 150) {
-            current = section;
-          }
-        }
-        setActiveSection(current);
-      } else {
-        // If not on homepage, base it on the pathname
-        if (pathname.startsWith("/notes")) setActiveSection("notes");
-        else setActiveSection("");
-      }
+    const onScroll = () => {
+      const scrolled = window.scrollY > 50;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
 
-    // Run once on path change to update immediately
-    handleScroll();
+    const rafId = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [pathname]);
+    if (pathname !== "/") {
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        window.removeEventListener("scroll", onScroll);
+      };
+    }
+
+    const sectionIds = navLinks
+      .map((link) => link.href.split("#")[1])
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setScrollSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] },
+    );
+
+    const homeEl = document.getElementById("home");
+    if (homeEl) observer.observe(homeEl);
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, [pathname, navLinks]);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -158,16 +181,7 @@ export function Header({
                 >
                   {link.title}
                   {isActive && (
-                    <motion.div
-                      layoutId="activeSection"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary"
-                      initial={false}
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                    />
+                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full transition-all duration-200" />
                   )}
                 </Link>
               );
@@ -192,6 +206,7 @@ export function Header({
               <ThemeToggle />
               <Link
                 href="/resume"
+                prefetch={false}
                 className={cn(
                   buttonVariants({ size: "sm", variant: "default" }),
                   "rounded-full",
@@ -221,53 +236,29 @@ export function Header({
               </button>
             </div>
             <ThemeToggle />
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger
+            {hasOpenedMenu ? (
+              <MobileNavSheet
+                isOpen={isOpen}
+                onOpenChange={setIsOpen}
+                navLinks={navLinks}
+                activeSection={activeSection}
+                onLinkClick={handleLinkClick}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setHasOpenedMenu(true);
+                  setIsOpen(true);
+                }}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
                 )}
                 aria-label="Menu"
               >
                 <Menu className="h-5 w-5" />
-              </SheetTrigger>
-              <SheetContent
-                side="right"
-                className="w-[80vw] sm:w-[350px] flex flex-col pt-16"
-              >
-                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-                <nav className="flex flex-col space-y-4">
-                  {navLinks.map((link) => {
-                    const isActive =
-                      (link.href === "/" && activeSection === "home") ||
-                      (link.href.includes("#") &&
-                        activeSection === link.href.split("#")[1]) ||
-                      (link.href.startsWith("/notes") &&
-                        activeSection === "notes");
-
-                    return (
-                      <Link
-                        key={link.title}
-                        href={link.href}
-                        onClick={(e) => handleLinkClick(e, link.href)}
-                        className={`text-lg font-medium transition-colors hover:text-primary ${
-                          isActive ? "text-primary" : "text-muted-foreground"
-                        }`}
-                      >
-                        {link.title}
-                      </Link>
-                    );
-                  })}
-                  <div className="pt-4 mt-4 border-t border-border">
-                    <Link
-                      href="/resume"
-                      className={cn(buttonVariants(), "w-full rounded-full")}
-                    >
-                      View Resume
-                    </Link>
-                  </div>
-                </nav>
-              </SheetContent>
-            </Sheet>
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -1,20 +1,25 @@
 "use client";
 
 import { useState, useRef } from "react";
-import emailjs from "@emailjs/browser";
-import { Send, CheckCircle, Copy, Mail, FileText } from "lucide-react";
+import { Send, CheckCircle, Copy, Mail } from "lucide-react";
 import { Linkedin, Twitter, Github, Medium } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { Socials } from "@/lib/keystatic-data";
 
 export function ContactSection({ socials }: { socials: Socials | null }) {
-  if (!socials) socials = { email: '', github: '', linkedin: '', twitter: '', medium: '' };
+  const safeSocials = socials || {
+    email: "",
+    github: "",
+    linkedin: "",
+    twitter: "",
+    medium: "",
+  };
   const formRef = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
 
-  const email = socials.email;
+  const email = safeSocials.email;
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(email);
@@ -29,6 +34,7 @@ export function ContactSection({ socials }: { socials: Socials | null }) {
     setIsSubmitting(true);
 
     try {
+      const emailjs = (await import("@emailjs/browser")).default;
       await emailjs.sendForm(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "service_id",
         process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "template_id",
@@ -52,22 +58,22 @@ export function ContactSection({ socials }: { socials: Socials | null }) {
     {
       name: "GitHub",
       icon: <Github className="w-5 h-5" />,
-      url: socials.github,
+      url: safeSocials.github,
     },
     {
       name: "LinkedIn",
       icon: <Linkedin className="w-5 h-5" />,
-      url: socials.linkedin,
+      url: safeSocials.linkedin,
     },
     {
       name: "Twitter",
       icon: <Twitter className="w-5 h-5" />,
-      url: socials.twitter,
+      url: safeSocials.twitter,
     },
     {
       name: "Medium",
       icon: <Medium className="w-5 h-5" />,
-      url: socials.medium,
+      url: safeSocials.medium,
     },
   ];
 

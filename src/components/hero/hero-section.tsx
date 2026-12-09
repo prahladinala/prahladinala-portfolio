@@ -1,15 +1,11 @@
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { TypingEffect } from "./typing-effect";
+import { FloatingBlobs } from "./floating-blobs";
 import { ArrowRight, FileText } from "lucide-react";
 import { WhatsApp } from "@/components/icons";
 import { getSettings } from "@/lib/keystatic-data";
-
-const FloatingBlobs = dynamic(() =>
-  import("./floating-blobs").then((mod) => mod.FloatingBlobs),
-);
 
 export function HeroSection() {
   const settings = getSettings();

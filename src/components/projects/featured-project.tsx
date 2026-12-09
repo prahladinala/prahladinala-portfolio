@@ -100,7 +100,6 @@ export function FeaturedProject({ project }: { project: Project }) {
                 fill
                 className="object-cover object-center"
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
               />
             ) : (
               <div className="absolute inset-0 bg-gradient-to-tr from-muted to-background flex flex-col items-center justify-center">

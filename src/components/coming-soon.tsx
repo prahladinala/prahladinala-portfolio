@@ -1,10 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-import {
-  Rocket,
-  ArrowLeft,
-} from "lucide-react";
+import { Rocket, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,42 +19,24 @@ export function ComingSoon({
       {/* Animated Background Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] -z-10" />
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, type: "spring", bounce: 0.4 }}
-        className="relative mb-8"
-      >
+      <div className="relative mb-8 animate-in zoom-in-90 fade-in duration-300">
         <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
         <div className="relative bg-background border border-border p-6 rounded-3xl shadow-2xl">
-          <motion.div
-            animate={{ rotate: [0, 10, -10, 0] }}
-            transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-          >
-            <Rocket className="w-16 h-16 text-primary" />
-          </motion.div>
+          <Rocket className="w-16 h-16 text-primary" />
         </div>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-      >
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
         <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
           {title}
         </h1>
         <p className="text-xl text-muted-foreground max-w-lg mx-auto mb-10 leading-relaxed">
           {description}
         </p>
-      </motion.div>
+      </div>
 
       {showHomeButton && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-        >
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
           <Link
             href="/"
             className={cn(
@@ -71,7 +47,7 @@ export function ComingSoon({
             <ArrowLeft className="w-4 h-4" />
             Back to Home
           </Link>
-        </motion.div>
+        </div>
       )}
     </div>
   );

@@ -1,19 +1,27 @@
-
 "use client";
 
-import { motion } from "framer-motion";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
+
+// Keep initial SSR paint visible (opacity: 1) so LCP is never blocked by hydration;
+// only animate on subsequent client-side route transitions.
+let isInitialLoad = true;
 
 export default function Template({ children }: { children: ReactNode }) {
+  const [shouldAnimate] = useState(() => !isInitialLoad);
+
+  useEffect(() => {
+    isInitialLoad = false;
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="flex flex-col flex-1"
+    <div
+      className={
+        shouldAnimate
+          ? "flex flex-col flex-1 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          : "flex flex-col flex-1"
+      }
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

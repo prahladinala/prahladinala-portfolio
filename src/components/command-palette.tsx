@@ -26,7 +26,13 @@ type NoteIndex = {
   tags?: string[];
 };
 
-export function CommandPalette({ socials }: { socials: Socials | null }) {
+export function CommandPalette({
+  socials,
+  defaultOpen = false,
+}: {
+  socials: Socials | null;
+  defaultOpen?: boolean;
+}) {
   const safeSocials = socials || {
     email: "",
     github: "",
@@ -34,7 +40,7 @@ export function CommandPalette({ socials }: { socials: Socials | null }) {
     twitter: "",
     medium: "",
   };
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [query, setQuery] = useState("");
   const [notes, setNotes] = useState<NoteIndex[]>([]);
   const router = useRouter();
