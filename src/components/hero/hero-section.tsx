@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { TypingEffect } from "./typing-effect";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
+import { WhatsApp } from "@/components/icons";
 import { getSettings } from "@/lib/keystatic-data";
 
 const FloatingBlobs = dynamic(() =>
@@ -62,17 +63,26 @@ export function HeroSection() {
             Contact Me
             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
-          <Link
-            href="/resume"
+          <a
+            href="https://wa.me/917396170742?text=Hi%20Prahlad%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect!"
+            target="_blank"
+            rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
-              "rounded-full px-8",
+              "rounded-full px-8 border-emerald-500/40 hover:border-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 group transition-colors",
             )}
           >
-            View Resume
-            <Download className="ml-2 h-4 w-4" />
-          </Link>
+            <WhatsApp className="mr-2 h-4 w-4 text-emerald-500 transition-transform group-hover:scale-110" />
+            WhatsApp Me
+          </a>
         </div>
+        <Link
+          href="/resume"
+          className="mt-5 inline-flex md:hidden items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+        >
+          <FileText className="h-3.5 w-3.5" />
+          View Resume
+        </Link>
       </div>
     </section>
   );
