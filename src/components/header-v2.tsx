@@ -23,17 +23,10 @@ export function Header({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [scrollSection, setScrollSection] = useState("home");
+  const [activeSection, setActiveSection] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
-
-  const activeSection =
-    pathname === "/"
-      ? scrollSection
-      : pathname?.startsWith("/notes")
-        ? "notes"
-        : "";
 
   const navLinks = useMemo(
     () => NAV_LINKS.filter((l) => enableNotes || l.title !== "Notes"),
@@ -56,7 +49,14 @@ export function Header({
       setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
 
-    const rafId = window.requestAnimationFrame(onScroll);
+    const rafId = window.requestAnimationFrame(() => {
+      onScroll();
+      if (pathname !== "/") {
+        setActiveSection(pathname?.startsWith("/notes") ? "notes" : "");
+      } else {
+        setActiveSection((prev) => prev || "home");
+      }
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     if (pathname !== "/") {
@@ -76,7 +76,7 @@ export function Header({
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0) {
-          setScrollSection(visible[0].target.id);
+          setActiveSection(visible[0].target.id);
         }
       },
       { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] },
