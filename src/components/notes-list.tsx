@@ -7,6 +7,7 @@ import { ArrowRight, Search, Clock, RotateCcw } from "lucide-react";
 import Fuse from "fuse.js";
 import type { NoteMeta } from "@/lib/mdx";
 import { cn } from "@/lib/utils";
+import { NoteThumbnail } from "@/components/notes/note-thumbnail";
 
 const DIFFICULTIES = ["All", "Beginner", "Intermediate", "Advanced"] as const;
 type DifficultyFilter = (typeof DIFFICULTIES)[number];
@@ -14,9 +15,14 @@ type DifficultyFilter = (typeof DIFFICULTIES)[number];
 interface NotesListProps {
   notes: NoteMeta[];
   showTopicFilter?: boolean;
+  showThumbnails?: boolean;
 }
 
-export function NotesList({ notes, showTopicFilter = false }: NotesListProps) {
+export function NotesList({
+  notes,
+  showTopicFilter = false,
+  showThumbnails = true,
+}: NotesListProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTopic, setActiveTopic] = useState<string>("All");
   const [activeDifficulty, setActiveDifficulty] =
@@ -191,75 +197,97 @@ export function NotesList({ notes, showTopicFilter = false }: NotesListProps) {
               href={`/notes/${note.topic}/${note.slug}`}
               className="block group"
             >
-              <article className="p-5 sm:p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 bg-primary/10 text-primary rounded-md text-xs font-semibold">
-                      {note.topicName || note.topic}
-                    </span>
-
-                    {note.difficulty && (
-                      <span
-                        className={cn(
-                          "text-[11px] font-semibold px-2 py-0.5 rounded-full border",
-                          note.difficulty === "Beginner" &&
-                            "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-                          note.difficulty === "Intermediate" &&
-                            "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-                          note.difficulty === "Advanced" &&
-                            "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-                        )}
-                      >
-                        {note.difficulty}
-                      </span>
-                    )}
-
-                    {note.readingTime > 0 && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                        <Clock className="w-3.5 h-3.5" />
-                        {note.readingTime} min read
-                      </span>
-                    )}
-                  </div>
-
-                  {note.date && (
-                    <time className="text-xs text-muted-foreground/80">
-                      {dayjs(note.date).format("MMM D, YYYY")}
-                    </time>
+              <article className="p-4 sm:p-5 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 shadow-xs">
+                <div
+                  className={cn(
+                    "flex flex-col gap-5",
+                    showThumbnails && "md:flex-row md:items-stretch",
                   )}
-                </div>
-
-                <h2 className="text-xl sm:text-2xl font-bold mb-2 tracking-tight group-hover:text-primary transition-colors">
-                  {note.title}
-                </h2>
-                <p className="text-sm sm:text-base text-muted-foreground line-clamp-2 leading-relaxed mb-4">
-                  {note.description}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/50">
-                  {note.tags && note.tags.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {note.tags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                      {note.tags.length > 3 && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                          +{note.tags.length - 3}
-                        </span>
-                      )}
+                >
+                  {showThumbnails && (
+                    <div className="w-full md:w-64 lg:w-72 shrink-0">
+                      <NoteThumbnail
+                        title={note.title}
+                        topicName={note.topicName || note.topic}
+                        readingTime={note.readingTime}
+                        className="rounded-xl border border-white/10 shadow-2xs h-full"
+                      />
                     </div>
-                  ) : (
-                    <span />
                   )}
 
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:gap-1.5 transition-all">
-                    Read note <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-0.5 bg-primary/10 text-primary rounded-md text-xs font-semibold">
+                            {note.topicName || note.topic}
+                          </span>
+
+                          {note.difficulty && (
+                            <span
+                              className={cn(
+                                "text-[11px] font-semibold px-2 py-0.5 rounded-full border",
+                                note.difficulty === "Beginner" &&
+                                  "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+                                note.difficulty === "Intermediate" &&
+                                  "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+                                note.difficulty === "Advanced" &&
+                                  "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+                              )}
+                            >
+                              {note.difficulty}
+                            </span>
+                          )}
+
+                          {note.readingTime > 0 && (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                              <Clock className="w-3.5 h-3.5" />
+                              {note.readingTime} min read
+                            </span>
+                          )}
+                        </div>
+
+                        {note.date && (
+                          <time className="text-xs text-muted-foreground/80">
+                            {dayjs(note.date).format("MMM D, YYYY")}
+                          </time>
+                        )}
+                      </div>
+
+                      <h2 className="text-lg sm:text-xl font-bold mb-1.5 tracking-tight group-hover:text-primary transition-colors line-clamp-2">
+                        {note.title}
+                      </h2>
+                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-4">
+                        {note.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/50 mt-auto">
+                      {note.tags && note.tags.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {note.tags.slice(0, 3).map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground"
+                            >
+                              #{tag}
+                            </span>
+                          ))}
+                          {note.tags.length > 3 && (
+                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
+                              +{note.tags.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span />
+                      )}
+
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:gap-1.5 transition-all">
+                        Read note <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </article>
             </Link>

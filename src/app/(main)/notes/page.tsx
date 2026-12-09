@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Folder } from "lucide-react";
 import { ResumeReadingBanner } from "@/components/notes/resume-reading-banner";
 import { NotesActionButtons } from "@/components/notes/notes-action-buttons";
+import { getSettings } from "@/lib/keystatic-data";
 import { SITE_CONFIG } from "@/config/constants";
 
 export const metadata = {
@@ -59,6 +60,7 @@ export const metadata = {
 };
 
 export default function NotesIndexPage() {
+  const settings = getSettings();
   const notes = getAllNotes();
   const topics = getNoteTopics();
   const indexableNotes = notes.filter(
@@ -202,7 +204,11 @@ export default function NotesIndexPage() {
             <p className="text-muted-foreground">No notes published yet.</p>
           </div>
         ) : (
-          <NotesList notes={notes} showTopicFilter={true} />
+          <NotesList
+            notes={notes}
+            showTopicFilter={true}
+            showThumbnails={settings.showNoteThumbnails}
+          />
         )}
       </section>
     </div>

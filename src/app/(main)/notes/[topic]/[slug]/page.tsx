@@ -87,7 +87,7 @@ export async function generateMetadata({
   const isIndexable = note.meta.wordCount >= MIN_INDEXABLE_WORDS;
 
   // Create the dynamic OG Image URL
-  const ogImage = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}`;
+  const ogImage = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}&readingTime=${encodeURIComponent(String(note.meta.readingTime || ""))}&difficulty=${encodeURIComponent(note.meta.difficulty || "")}`;
 
   return {
     metadataBase: new URL(SITE_CONFIG.url),
@@ -176,7 +176,7 @@ export default async function NotePage({
 
   // Structured Data (JSON-LD) for SEO & AI Search
   const canonicalUrl = `${SITE_CONFIG.url}/notes/${topic}/${slug}`;
-  const ogImageUrl = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}`;
+  const ogImageUrl = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}&readingTime=${encodeURIComponent(String(note.meta.readingTime || ""))}&difficulty=${encodeURIComponent(note.meta.difficulty || "")}`;
   const articleImages = [
     ogImageUrl,
     ...(note.meta.images || []).map((img) =>

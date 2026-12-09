@@ -64,6 +64,12 @@ export default config({
           description:
             "Show the Notes section in the navbar and enable the routes.",
         }),
+        showNoteThumbnails: fields.checkbox({
+          label: "Show Note Card Thumbnails",
+          defaultValue: true,
+          description:
+            "Display generated cover thumbnails on Digital Notes listing cards.",
+        }),
         showAvailableBanner: fields.checkbox({
           label: "Show Top Banner",
           defaultValue: false,

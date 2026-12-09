@@ -36,9 +36,12 @@ function normalizeDate(value: unknown): string {
   }
   const str = String(value).trim();
   if (!str) return "";
-  const parsed = new Date(str);
-  if (!Number.isNaN(parsed.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
     return str.slice(0, 10);
+  }
+  const parsed = new Date(str);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString().split("T")[0];
   }
   return str;
 }

@@ -100,6 +100,7 @@ export type Settings = {
   showOpenSource: boolean;
   showTestimonials: boolean;
   enableNotes: boolean;
+  showNoteThumbnails: boolean;
   showAvailableBanner: boolean;
   availableForOpportunity: boolean;
   maintenanceMode: boolean;
@@ -117,6 +118,7 @@ export const getSettings = cache((): Settings => {
     showOpenSource: false,
     showTestimonials: false,
     enableNotes: true,
+    showNoteThumbnails: true,
     showAvailableBanner: false,
     availableForOpportunity: false,
     maintenanceMode: false,

@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { NotesList } from "@/components/notes-list";
+import { getSettings } from "@/lib/keystatic-data";
 import { SITE_CONFIG } from "@/config/constants";
 
 export async function generateStaticParams() {
@@ -88,6 +89,7 @@ export default async function TopicPage({
   params: Promise<{ topic: string }>;
 }) {
   const { topic } = await params;
+  const settings = getSettings();
   const notes = getNotesByTopic(topic);
   const topicName = getTopicName(topic);
   const topicInfo = getTopicBySlug(topic);
@@ -197,7 +199,7 @@ export default async function TopicPage({
         </p>
       </header>
 
-      <NotesList notes={notes} />
+      <NotesList notes={notes} showThumbnails={settings.showNoteThumbnails} />
     </div>
   );
 }
