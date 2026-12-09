@@ -16,6 +16,8 @@ import {
   Bookmark,
   Trophy,
   Keyboard,
+  Hash,
+  Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -30,18 +32,13 @@ type SidebarProps = {
 
 export function NotesSidebar({ topics }: SidebarProps) {
   const pathname = usePathname();
-  // On mobile (<768px) default to collapsed; on desktop default to expanded
+  // On mobile (<768px) default to collapsed; on desktop expand after hydration cleanly
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [completedNotes, setCompletedNotes] = useState<string[]>([]);
   const [bookmarkedNotes, setBookmarkedNotes] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    // On desktop (≥768px) open the sidebar by default; mobile stays collapsed
-    if (window.innerWidth >= 768) {
-      setIsCollapsed(false);
-    }
     const loadState = () => {
       try {
         setCompletedNotes(
@@ -54,14 +51,22 @@ export function NotesSidebar({ topics }: SidebarProps) {
           localStorage.getItem(STORAGE_KEYS.oldBookmarks) || "[]",
         );
         setBookmarkedNotes(Array.from(new Set([...newKeys, ...oldKeys])));
-      } catch (e) {}
+      } catch {}
     };
 
-    loadState();
+    const rafId = window.requestAnimationFrame(() => {
+      setMounted(true);
+      if (window.innerWidth >= 768) {
+        setIsCollapsed(false);
+      }
+      loadState();
+    });
+
     const handleToggle = () => setIsCollapsed((prev) => !prev);
     window.addEventListener("prahlad-notes-updated", loadState);
     window.addEventListener("prahlad-toggle-sidebar", handleToggle);
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener("prahlad-notes-updated", loadState);
       window.removeEventListener("prahlad-toggle-sidebar", handleToggle);
     };
@@ -69,8 +74,9 @@ export function NotesSidebar({ topics }: SidebarProps) {
 
   return (
     <aside
+      aria-label="Notes navigation"
       className={cn(
-        "shrink-0 transition-all duration-300 md:border-r border-border mb-6 md:mb-0 print:hidden relative",
+        "shrink-0 transition-all duration-300 md:border-r border-border mb-4 md:mb-0 print:hidden relative",
         isCollapsed
           ? "w-full md:w-12 pr-0 md:pr-2"
           : "w-full md:w-64 lg:w-72 pr-0 md:pr-6",
@@ -81,7 +87,8 @@ export function NotesSidebar({ topics }: SidebarProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute -right-4 top-24 z-10 hidden md:flex rounded-full border border-border bg-background shadow-sm h-8 w-8 text-muted-foreground hover:text-primary"
+        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="absolute -right-4 top-2 z-10 hidden md:flex rounded-full border border-border bg-background shadow-sm h-8 w-8 text-muted-foreground hover:text-primary"
         onClick={() => setIsCollapsed(!isCollapsed)}
         title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
       >
@@ -100,7 +107,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
       >
         <span className="flex items-center gap-2 font-semibold">
           <BookOpen className="w-4 h-4 text-primary" />
-          {isCollapsed ? "View Topics" : "Hide Topics"}
+          {isCollapsed ? "Browse Topics & Notes" : "Hide Navigation"}
         </span>
         {isCollapsed ? (
           <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -118,24 +125,44 @@ export function NotesSidebar({ topics }: SidebarProps) {
         )}
       >
         {/* Fixed width inner wrapper to prevent text squishing during animation */}
-        <div className="w-[calc(100vw-2rem)] md:w-[232px] lg:w-[264px] pt-4 md:pt-0">
+        <div className="w-[calc(100vw-2rem)] md:w-[232px] lg:w-[264px] pt-3 md:pt-0">
           <Link
             href="/notes"
-            className="hidden md:flex items-center gap-3 mb-8 group"
+            className="hidden md:flex items-center gap-3 mb-6 group"
           >
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shadow-sm">
-              <BookOpen className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shadow-2xs">
+              <BookOpen className="w-4 h-4" />
             </div>
-            <h2 className="text-xl font-bold tracking-tight">Digital Notes</h2>
+            <div>
+              <h2 className="text-base font-bold tracking-tight leading-none">
+                Digital Notes
+              </h2>
+              <span className="text-[11px] text-muted-foreground">
+                Knowledge Base
+              </span>
+            </div>
           </Link>
 
-          <div className="space-y-2">
+          <div className="space-y-1">
+            <Link
+              href="/notes"
+              className={cn(
+                "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
+                pathname === "/notes"
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "hover:bg-muted text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Home className="w-4 h-4" />
+              All Notes Overview
+            </Link>
+
             <Link
               href="/notes/bookmarks"
               className={cn(
-                "font-semibold text-sm flex items-center gap-3 px-3 py-2 rounded-lg transition-all",
+                "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname === "/notes/bookmarks"
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-primary font-semibold"
                   : "hover:bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
@@ -151,23 +178,38 @@ export function NotesSidebar({ topics }: SidebarProps) {
             <Link
               href="/notes/stats"
               className={cn(
-                "font-semibold text-sm flex items-center gap-3 px-3 py-2 rounded-lg transition-all",
+                "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname === "/notes/stats"
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-primary font-semibold"
                   : "hover:bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
               <Trophy className="w-4 h-4 text-amber-500" />
-              Stats & Streaks
+              Stats &amp; Streaks
+            </Link>
+
+            <Link
+              href="/notes/tags"
+              className={cn(
+                "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
+                pathname?.startsWith("/notes/tags")
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "hover:bg-muted text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Hash className="w-4 h-4" />
+              Browse Tags
             </Link>
 
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("prahlad-open-shortcuts"))}
-              className="w-full font-semibold text-sm flex items-center justify-between px-3 py-2 rounded-lg transition-all hover:bg-muted text-muted-foreground hover:text-foreground group mb-4 cursor-pointer"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("prahlad-open-shortcuts"))
+              }
+              className="w-full font-medium text-sm flex items-center justify-between px-3 py-2 rounded-lg transition-all hover:bg-muted text-muted-foreground hover:text-foreground group cursor-pointer"
               title="Keyboard Shortcuts (Press ?)"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-2.5">
                 <Keyboard className="w-4 h-4 text-primary" />
                 Shortcuts
               </span>
@@ -175,95 +217,106 @@ export function NotesSidebar({ topics }: SidebarProps) {
                 ?
               </kbd>
             </button>
+          </div>
 
+          <div className="mt-6 pt-4 border-t border-border/60">
+            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Topics
+            </p>
             {topics.length === 0 ? (
               <p className="text-sm text-muted-foreground px-3">
                 No topics found.
               </p>
             ) : (
-              topics.map((topic) => {
-                const topicSlug = topic.slug || topic.name;
-                const isTopicActive =
-                  pathname?.startsWith(`/notes/${topicSlug}`) ?? false;
+              <div className="space-y-1">
+                {topics.map((topic) => {
+                  const topicSlug = topic.slug || topic.name;
+                  const isTopicActive =
+                    pathname?.startsWith(`/notes/${topicSlug}`) ?? false;
 
-                return (
-                  <div key={topicSlug} className="flex flex-col gap-1">
-                    <Link
-                      href={`/notes/${topicSlug}`}
-                      className={cn(
-                        "font-semibold text-sm flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all",
-                        isTopicActive
-                          ? "bg-primary/10 text-primary"
-                          : "hover:bg-muted text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {isTopicActive ? (
-                        <FolderOpen className="w-4 h-4" />
-                      ) : (
-                        <Folder className="w-4 h-4" />
-                      )}
-                      {topic.name}
-                    </Link>
+                  return (
+                    <div key={topicSlug} className="flex flex-col gap-1">
+                      <Link
+                        href={`/notes/${topicSlug}`}
+                        className={cn(
+                          "font-semibold text-sm flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-all",
+                          isTopicActive
+                            ? "bg-primary/10 text-primary"
+                            : "hover:bg-muted text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          {isTopicActive ? (
+                            <FolderOpen className="w-4 h-4 shrink-0" />
+                          ) : (
+                            <Folder className="w-4 h-4 shrink-0" />
+                          )}
+                          <span className="truncate">{topic.name}</span>
+                        </span>
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground tabular-nums shrink-0">
+                          {topic.notes.length}
+                        </span>
+                      </Link>
 
-                    {isTopicActive && (
-                      <ul className="space-y-1 mt-1 mb-3 ml-5 pl-4 border-l border-border/50">
-                        {topic.notes.map((note) => {
-                          const notePath = `/notes/${topicSlug}/${note.slug}`;
+                      {isTopicActive && (
+                        <ul className="space-y-1 mt-1 mb-2 ml-4 pl-3 border-l border-border/60">
+                          {topic.notes.map((note) => {
+                            const notePath = `/notes/${topicSlug}/${note.slug}`;
+                            const isNoteActive = pathname === notePath;
+                            const isNoteCompleted =
+                              completedNotes.includes(notePath);
+                            const isNoteBookmarked =
+                              bookmarkedNotes.includes(notePath);
 
-                          const isNoteActive = pathname === notePath;
-                          const isNoteCompleted =
-                            completedNotes.includes(notePath);
-                          const isNoteBookmarked =
-                            bookmarkedNotes.includes(notePath);
-
-                          return (
-                            <li key={note.slug}>
-                              <Link
-                                href={notePath}
-                                className={cn(
-                                  "text-sm flex items-center justify-between px-3 py-1.5 rounded-md transition-all group",
-                                  isNoteActive
-                                    ? "bg-primary text-primary-foreground font-medium shadow-sm"
-                                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                                )}
-                              >
-                                <span className="line-clamp-1">
-                                  {note.title}
-                                </span>
-                                {mounted &&
-                                  (isNoteCompleted || isNoteBookmarked) && (
-                                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                                      {isNoteBookmarked && (
-                                        <Bookmark
-                                          className={cn(
-                                            "w-3.5 h-3.5 fill-current",
-                                            isNoteActive
-                                              ? "text-primary-foreground/90"
-                                              : "text-primary",
-                                          )}
-                                        />
-                                      )}
-                                      {isNoteCompleted && (
-                                        <CheckCircle
-                                          className={cn(
-                                            "w-3.5 h-3.5",
-                                            isNoteActive
-                                              ? "text-primary-foreground/90"
-                                              : "text-green-500/80",
-                                          )}
-                                        />
-                                      )}
-                                    </div>
+                            return (
+                              <li key={note.slug}>
+                                <Link
+                                  href={notePath}
+                                  className={cn(
+                                    "text-xs sm:text-sm flex items-center justify-between px-2.5 py-1.5 rounded-md transition-all group",
+                                    isNoteActive
+                                      ? "bg-primary text-primary-foreground font-medium shadow-xs"
+                                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                                   )}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })
+                                >
+                                  <span className="line-clamp-1">
+                                    {note.title}
+                                  </span>
+                                  {mounted &&
+                                    (isNoteCompleted || isNoteBookmarked) && (
+                                      <div className="flex items-center gap-1 shrink-0 ml-2">
+                                        {isNoteBookmarked && (
+                                          <Bookmark
+                                            className={cn(
+                                              "w-3 h-3 fill-current",
+                                              isNoteActive
+                                                ? "text-primary-foreground/90"
+                                                : "text-primary",
+                                            )}
+                                          />
+                                        )}
+                                        {isNoteCompleted && (
+                                          <CheckCircle
+                                            className={cn(
+                                              "w-3 h-3",
+                                              isNoteActive
+                                                ? "text-primary-foreground/90"
+                                                : "text-green-500/80",
+                                            )}
+                                          />
+                                        )}
+                                      </div>
+                                    )}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>

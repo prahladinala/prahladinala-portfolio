@@ -1,8 +1,13 @@
 "use client";
 
-import { Sandpack } from "@codesandbox/sandpack-react";
+import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+
+const Sandpack = dynamic(
+  () => import("@codesandbox/sandpack-react").then((mod) => mod.Sandpack),
+  { ssr: false },
+);
 
 type SandpackRunnerProps = {
   template?: "react" | "react-ts" | "vanilla" | "vanilla-ts";
@@ -19,8 +24,8 @@ export function SandpackRunner({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
+    const rafId = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   if (!mounted) {

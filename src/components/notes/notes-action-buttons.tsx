@@ -1,15 +1,29 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Bookmark, Hash, Trophy } from "lucide-react";
 
 export function NotesActionButtons() {
   return (
-    <div className="flex flex-wrap items-center gap-2.5 mb-8">
+    <div className="flex flex-wrap items-center gap-2">
       <Link
         href="/notes/stats"
-        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/40 hover:bg-muted text-foreground text-xs font-semibold transition-all hover:border-primary/40 shadow-xs group"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition-colors hover:border-primary/40"
       >
-        <Trophy className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
-        <span>Learning Stats & Streaks</span>
+        <Trophy className="w-3.5 h-3.5 text-amber-500" />
+        <span>Stats</span>
+      </Link>
+      <Link
+        href="/notes/bookmarks"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition-colors hover:border-primary/40"
+      >
+        <Bookmark className="w-3.5 h-3.5 text-primary" />
+        <span>Bookmarks</span>
+      </Link>
+      <Link
+        href="/notes/tags"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition-colors hover:border-primary/40"
+      >
+        <Hash className="w-3.5 h-3.5 text-muted-foreground" />
+        <span>Tags</span>
       </Link>
     </div>
   );

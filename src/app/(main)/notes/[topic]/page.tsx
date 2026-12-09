@@ -169,16 +169,33 @@ export default async function TopicPage({
         tutorials and documentation related to {topicName}.
       </div>
 
-      <nav className="flex items-center text-sm font-medium text-muted-foreground mb-4">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center text-sm font-medium text-muted-foreground mb-6"
+      >
         <Link href="/notes" className="hover:text-primary transition-colors">
           Notes
         </Link>
         <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
-        <span className="text-foreground">{topicName}</span>
+        <span className="text-foreground font-semibold">{topicName}</span>
       </nav>
 
-      <h1 className="text-4xl font-bold mb-4">{topicName} Notes</h1>
-      <p className="text-lg text-muted-foreground mb-8">{topicDescription}</p>
+      <header className="mb-8 pb-6 border-b border-border/60">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-2">
+          <span>Topic Collection</span>
+          <span className="text-border">•</span>
+          <span className="text-muted-foreground font-medium normal-case">
+            {notes.length} {notes.length === 1 ? "guide" : "guides"} ·{" "}
+            {notes.reduce((sum, n) => sum + (n.readingTime || 0), 0)} min total
+          </span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3">
+          {topicName}
+        </h1>
+        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+          {topicDescription}
+        </p>
+      </header>
 
       <NotesList notes={notes} />
     </div>

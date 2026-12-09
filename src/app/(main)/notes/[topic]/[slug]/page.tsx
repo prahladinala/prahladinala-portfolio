@@ -24,7 +24,10 @@ import { cn } from "@/lib/utils";
 import { ReadingToolbar } from "@/components/reading-toolbar-v2";
 import { Pre } from "@/components/mdx/pre";
 import { MdxImage } from "@/components/mdx/image";
-import { TableOfContents } from "@/components/table-of-contents";
+import {
+  TableOfContents,
+  MobileNoteOutline,
+} from "@/components/table-of-contents";
 import { Callout } from "@/components/mdx/callout";
 import { SandpackRunner } from "@/components/mdx/sandpack-runner";
 import { Checklist } from "@/components/mdx/checklist";
@@ -277,67 +280,80 @@ export default async function NotePage({
             dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList) }}
           />
 
-          {/* Breadcrumbs */}
-          <nav className="flex items-center text-sm font-medium text-muted-foreground mb-6 overflow-x-auto whitespace-nowrap print:hidden">
-            <Link
-              href="/notes"
-              className="hover:text-primary transition-colors"
+          {/* Breadcrumbs + Compact Series Position Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 print:hidden">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center text-sm font-medium text-muted-foreground overflow-x-auto whitespace-nowrap min-w-0"
             >
-              Notes
-            </Link>
-            <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
-            <Link
-              href={`/notes/${topic}`}
-              className="hover:text-primary transition-colors"
-            >
-              {topicName}
-            </Link>
-            <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
-            <span className="text-foreground truncate">{note.meta.title}</span>
-          </nav>
+              <Link
+                href="/notes"
+                className="hover:text-primary transition-colors"
+              >
+                Notes
+              </Link>
+              <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
+              <Link
+                href={`/notes/${topic}`}
+                className="hover:text-primary transition-colors"
+              >
+                {topicName}
+              </Link>
+              <ChevronRight className="w-4 h-4 mx-2 flex-shrink-0" />
+              <span className="text-foreground truncate">
+                {note.meta.title}
+              </span>
+            </nav>
 
-          <ReadingToolbar
-            targetId="note-content"
-            pdfTargetId="pdf-content"
-            title={note.meta.title}
-          />
+            {topicNotes.length > 1 && (
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-border bg-muted/40 text-xs text-muted-foreground shrink-0">
+                <span className="font-semibold text-foreground px-1">
+                  Part {currentIndex + 1} / {topicNotes.length}
+                </span>
+                {prevNote && (
+                  <Link
+                    id="prev-note-link"
+                    href={`/notes/${topic}/${prevNote.slug}`}
+                    className="p-1 rounded-full hover:bg-background hover:text-primary transition-colors"
+                    title={`Previous: ${prevNote.title} (Key: K)`}
+                    aria-label={`Previous note: ${prevNote.title}`}
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                {nextNote && (
+                  <Link
+                    id="next-note-link"
+                    href={`/notes/${topic}/${nextNote.slug}`}
+                    className="p-1 rounded-full hover:bg-background hover:text-primary transition-colors"
+                    title={`Next: ${nextNote.title} (Key: J)`}
+                    aria-label={`Next note: ${nextNote.title}`}
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
 
           <div
             id="pdf-content"
             className="rounded-xl transition-all duration-300"
           >
-            <header className="mb-10" id="note-header">
-              <h1 className="text-4xl sm:text-5xl font-black mb-6 tracking-tight leading-tight">
-                {note.meta.title}
-              </h1>
-              <div className="flex flex-wrap items-center gap-4 text-muted-foreground print:text-black">
+            <header className="mb-6" id="note-header">
+              {/* Calm Metadata Row Above Title */}
+              <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground mb-4 print:text-black">
                 <Link
                   href={`/notes/${topic}`}
-                  className="px-3 py-1 bg-primary/10 text-primary rounded-md text-xs font-semibold hover:bg-primary/20 transition-colors print:hidden"
+                  className="px-2.5 py-0.5 bg-primary/10 text-primary rounded-md font-semibold hover:bg-primary/20 transition-colors print:hidden"
                 >
                   {note.meta.topicName || topicName}
                 </Link>
 
-                {note.meta.date && (
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <time>{dayjs(note.meta.date).format("MMMM D, YYYY")}</time>
-                    {note.meta.updatedAt && (
-                      <span className="italic text-muted-foreground/80">
-                        (Updated:{" "}
-                        {dayjs(note.meta.updatedAt).format("MMM D, YYYY")})
-                      </span>
-                    )}
-                  </div>
-                )}
-                {note.meta.readingTime && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-muted/60 text-muted-foreground border border-border/60 rounded-full text-xs font-semibold print:hidden">
-                    ⚡ {note.meta.readingTime} min read
-                  </span>
-                )}
                 {note.meta.difficulty && (
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border print:hidden",
+                      "inline-flex items-center px-2 py-0.5 rounded-full font-semibold border print:hidden",
                       note.meta.difficulty === "Beginner" &&
                         "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
                       note.meta.difficulty === "Intermediate" &&
@@ -346,67 +362,52 @@ export default async function NotePage({
                         "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25",
                     )}
                   >
-                    <span>🎯</span> {note.meta.difficulty}
+                    {note.meta.difficulty}
+                  </span>
+                )}
+
+                {note.meta.readingTime && (
+                  <span className="inline-flex items-center gap-1 font-medium print:hidden">
+                    <Clock className="w-3.5 h-3.5" />
+                    {note.meta.readingTime} min read
+                  </span>
+                )}
+
+                {note.meta.date && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>·</span>
+                    <time>{dayjs(note.meta.date).format("MMM D, YYYY")}</time>
+                    {note.meta.updatedAt && (
+                      <span className="italic text-muted-foreground/80">
+                        (Updated{" "}
+                        {dayjs(note.meta.updatedAt).format("MMM D, YYYY")})
+                      </span>
+                    )}
                   </span>
                 )}
                 {settings.showViews && <ViewCounter slug={slug} />}
               </div>
 
-              <NoteTags tags={note.meta.tags} />
+              <h1 className="text-3xl sm:text-5xl font-black mb-4 tracking-tight leading-[1.12]">
+                {note.meta.title}
+              </h1>
 
               {note.meta.description && (
-                <p className="mt-6 text-xl text-muted-foreground leading-relaxed print:text-black">
+                <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed print:text-black">
                   {note.meta.description}
                 </p>
               )}
+
+              <NoteTags tags={note.meta.tags} />
             </header>
 
-            {/* Series Navigation (Only show if there are multiple notes in this topic) */}
-            {topicNotes.length > 1 && (
-              <div className="mb-10 p-4 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <span className="text-primary font-bold text-sm">
-                      {currentIndex + 1}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      {topicName} Series
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Part {currentIndex + 1} of {topicNotes.length}
-                    </p>
-                  </div>
-                </div>
+            <ReadingToolbar
+              targetId="note-content"
+              pdfTargetId="pdf-content"
+              title={note.meta.title}
+            />
 
-                <div className="flex items-center gap-2">
-                  {prevNote && (
-                    <Link
-                      id="prev-note-link"
-                      href={`/notes/${topic}/${prevNote.slug}`}
-                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                      title={`Previous: ${prevNote.title} (Key: K)`}
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                    </Link>
-                  )}
-                  <span className="text-xs text-muted-foreground px-2">
-                    Navigate
-                  </span>
-                  {nextNote && (
-                    <Link
-                      id="next-note-link"
-                      href={`/notes/${topic}/${nextNote.slug}`}
-                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                      title={`Next: ${nextNote.title} (Key: J)`}
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
+            <MobileNoteOutline />
 
             {/* Main Content */}
             <div
@@ -490,9 +491,9 @@ export default async function NotePage({
                   <div className="mt-16 pt-8 border-t border-border print:hidden">
                     <div className="flex items-center gap-2 mb-2">
                       <Sparkles className="w-5 h-5 text-primary" />
-                      <h3 className="text-xl sm:text-2xl font-bold tracking-tight m-0">
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight m-0">
                         Up Next: Recommended For You
-                      </h3>
+                      </h2>
                     </div>
                     <p className="text-sm text-muted-foreground mb-6">
                       Readers who finished this note also explored these next:
@@ -509,8 +510,9 @@ export default async function NotePage({
                               <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-md text-[11px] font-semibold">
                                 {r.topicName || getTopicName(r.topic)}
                               </span>
-                              <span className="text-[11px] font-medium text-muted-foreground">
-                                ⚡ {r.readingTime} min read
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                                <Clock className="w-3 h-3" />
+                                {r.readingTime} min read
                               </span>
                               <span
                                 className={cn(
@@ -523,13 +525,13 @@ export default async function NotePage({
                                     "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
                                 )}
                               >
-                                🎯 {r.difficulty}
+                                {r.difficulty}
                               </span>
                             </div>
 
-                            <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug mb-1.5 line-clamp-2">
+                            <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug mb-1.5 line-clamp-2">
                               {r.title}
-                            </h4>
+                            </h3>
                             {r.description && (
                               <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                                 {r.description}
@@ -549,26 +551,25 @@ export default async function NotePage({
             );
           })()}
 
-          {/* Share Buttons */}
-          {settings.showShareButtons && (
-            <div className="mt-12 pt-8 border-t border-border flex items-center justify-between print:hidden">
+          {/* Unified Share & Edit Action Row */}
+          <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+            {settings.showShareButtons ? (
               <ShareButtons
                 title={note.meta.title}
                 url={`${SITE_CONFIG.url}/notes/${topic}/${slug}`}
               />
-            </div>
-          )}
+            ) : (
+              <div />
+            )}
 
-          {/* Edit on GitHub */}
-          <div className="mt-12 pt-8 border-t border-border text-center print:hidden">
             <a
               href={`https://github.com/prahladinala/prahladinala-portfolio/edit/master/src/content/notes/${slug}.mdx`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               <Edit3 className="w-4 h-4" />
-              Spot a typo? Edit this page on GitHub
+              Edit this page on GitHub
             </a>
           </div>
 
