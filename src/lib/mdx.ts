@@ -7,6 +7,8 @@ export { getTopicName, getTopicBySlug };
 
 const NOTES_PATH = path.join(process.cwd(), "src/content/notes");
 
+export const MIN_INDEXABLE_WORDS = 25;
+
 export type DifficultyLevel = "Beginner" | "Intermediate" | "Advanced";
 
 export type NoteMeta = {
@@ -17,15 +19,61 @@ export type NoteMeta = {
   topic: string;
   topicName?: string;
   readingTime: number;
+  wordCount: number;
   difficulty: DifficultyLevel;
   tags?: string[];
   draft?: boolean;
   updatedAt?: string;
+  images?: string[];
 };
+
+function normalizeDate(value: unknown): string {
+  if (!value) return "";
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime())
+      ? ""
+      : value.toISOString().split("T")[0];
+  }
+  const str = String(value).trim();
+  if (!str) return "";
+  const parsed = new Date(str);
+  if (!Number.isNaN(parsed.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
+  return str;
+}
+
+function extractExcerpt(content: string, maxLen = 160): string {
+  const plain = content
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_`~|-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!plain) return "";
+  return plain.length > maxLen
+    ? `${plain.slice(0, maxLen - 1).trim()}…`
+    : plain;
+}
+
+function extractImages(content: string): string[] {
+  const matches = Array.from(
+    content.matchAll(/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g),
+  );
+  return matches.map((m) => m[1]).filter(Boolean);
+}
+
+function countWords(content: string): number {
+  const trimmed = content.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
 
 export function calculateDifficulty(
   content: string,
-  explicit?: string
+  explicit?: string,
 ): DifficultyLevel {
   if (explicit && ["Beginner", "Intermediate", "Advanced"].includes(explicit)) {
     return explicit as DifficultyLevel;
@@ -70,29 +118,14 @@ function getAllFiles(dirPath: string, arrayOfFiles: string[] = []): string[] {
   if (!fs.existsSync(dirPath)) return [];
   const files = fs.readdirSync(dirPath);
   files.forEach((file) => {
-    if (fs.statSync(dirPath + "/" + file).isDirectory()) {
-      arrayOfFiles = getAllFiles(dirPath + "/" + file, arrayOfFiles);
+    const fullPath = path.join(dirPath, file);
+    if (fs.statSync(fullPath).isDirectory()) {
+      arrayOfFiles = getAllFiles(fullPath, arrayOfFiles);
     } else {
-      arrayOfFiles.push(path.join(dirPath, "/", file));
+      arrayOfFiles.push(fullPath);
     }
   });
   return arrayOfFiles;
-}
-
-export function getNoteTopics(): string[] {
-  if (!fs.existsSync(NOTES_PATH)) return [];
-  const files = getAllFiles(NOTES_PATH).filter(
-    (file) => file.endsWith(".mdx") || file.endsWith(".md"),
-  );
-
-  const topics = new Set<string>();
-  files.forEach((filePath) => {
-    const fileContent = fs.readFileSync(filePath, "utf-8");
-    const { data } = matter(fileContent);
-    if (data.topic) topics.add(data.topic);
-  });
-
-  return Array.from(topics).sort();
 }
 
 export function getAllNotes(): NoteMeta[] {
@@ -107,23 +140,29 @@ export function getAllNotes(): NoteMeta[] {
     const fileContent = fs.readFileSync(filePath, "utf-8");
     const { data, content } = matter(fileContent);
 
-    const wordCount = content.split(/\s+/).length;
+    const wordCount = countWords(content);
     const readingTime = Math.max(1, Math.ceil(wordCount / 200));
     const difficulty = calculateDifficulty(content, data.difficulty);
 
     const topicSlug = data.topic || "general";
+    const description =
+      (typeof data.description === "string" && data.description.trim()) ||
+      extractExcerpt(content);
+
     return {
       title: data.title || slug,
-      date: data.date || "",
-      description: data.description || "",
+      date: normalizeDate(data.date),
+      description,
       slug,
       topic: topicSlug,
       topicName: getTopicName(topicSlug),
       readingTime,
+      wordCount,
       difficulty,
-      tags: data.tags || [],
+      tags: Array.isArray(data.tags) ? data.tags : [],
       draft: data.draft === true,
-      updatedAt: data.updatedAt || "",
+      updatedAt: normalizeDate(data.updatedAt),
+      images: extractImages(content),
     };
   });
 
@@ -134,12 +173,20 @@ export function getAllNotes(): NoteMeta[] {
   return finalNotes.sort((a, b) => (a.date > b.date ? 1 : -1));
 }
 
+export function getNoteTopics(): string[] {
+  const notes = getAllNotes();
+  const topics = new Set<string>();
+  notes.forEach((note) => {
+    if (note.topic) topics.add(note.topic);
+  });
+  return Array.from(topics).sort();
+}
+
 export function getNotesByTopic(topic: string): NoteMeta[] {
   return getAllNotes().filter((note) => note.topic === topic);
 }
 
 export function getNoteBySlug(topic: string, slug: string): Note | null {
-  // We need to find the file that has this slug, since it might be in a subfolder now
   const allFiles = getAllFiles(NOTES_PATH).filter(
     (file) => file.endsWith(".mdx") || file.endsWith(".md"),
   );
@@ -154,26 +201,32 @@ export function getNoteBySlug(topic: string, slug: string): Note | null {
 
   if (data.topic !== topic && topic !== "general") return null;
 
-  const wordCount = content.split(/\s+/).length;
+  const wordCount = countWords(content);
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
   const difficulty = calculateDifficulty(content, data.difficulty);
 
   if (data.draft && process.env.NODE_ENV === "production") return null;
 
   const topicSlug = data.topic || "general";
+  const description =
+    (typeof data.description === "string" && data.description.trim()) ||
+    extractExcerpt(content);
+
   return {
     meta: {
       title: data.title || slug,
-      date: data.date || "",
-      description: data.description || "",
+      date: normalizeDate(data.date),
+      description,
       slug,
       topic: topicSlug,
       topicName: getTopicName(topicSlug),
       readingTime,
+      wordCount,
       difficulty,
-      tags: data.tags || [],
+      tags: Array.isArray(data.tags) ? data.tags : [],
       draft: data.draft === true,
-      updatedAt: data.updatedAt || "",
+      updatedAt: normalizeDate(data.updatedAt),
+      images: extractImages(content),
     },
     content,
   };

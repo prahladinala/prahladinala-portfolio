@@ -120,7 +120,11 @@ export default function MainLayout({
         "@id": `${SITE_CONFIG.url}/#website`,
         url: SITE_CONFIG.url,
         name: SITE_CONFIG.name,
-        alternateName: ["Prahlad Inala", "Prahlad Portfolio", "prahladinala.in"],
+        alternateName: [
+          "Prahlad Inala",
+          "Prahlad Portfolio",
+          "prahladinala.in",
+        ],
         description: SITE_CONFIG.description,
         inLanguage: "en-US",
       },
@@ -137,7 +141,7 @@ export default function MainLayout({
           name: SITE_CONFIG.name,
           jobTitle: "Software Engineer",
           url: SITE_CONFIG.url,
-          image: `${SITE_CONFIG.url}/logo.png`,
+          image: `${SITE_CONFIG.url}/avatar.webp`,
           sameAs: [
             socials?.github,
             socials?.linkedin,
@@ -166,6 +170,12 @@ export default function MainLayout({
           id="schema-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="Prahlad Inala | Digital Notes RSS"
+          href="/rss.xml"
         />
         <link
           rel="preconnect"

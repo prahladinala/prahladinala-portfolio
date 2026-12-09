@@ -1,4 +1,4 @@
-import { getAllTags, getNotesByTag } from "@/lib/mdx";
+import { getAllTags, getNotesByTag, MIN_INDEXABLE_WORDS } from "@/lib/mdx";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import dayjs from "dayjs";
@@ -18,6 +18,17 @@ export async function generateMetadata({
 }) {
   const { tag } = await params;
   const decodedTag = decodeURIComponent(tag).toLowerCase();
+  const notes = getNotesByTag(decodedTag);
+  if (notes.length === 0) {
+    return {
+      title: "Tag Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+  const indexableCount = notes.filter(
+    (n) => n.wordCount >= MIN_INDEXABLE_WORDS,
+  ).length;
+  const canonicalUrl = `${SITE_CONFIG.url}/notes/tags/${encodeURIComponent(decodedTag)}`;
   const title = `#${decodedTag} Notes | Digital Notes`;
   const description = `All notes tagged with ${decodedTag}`;
   const ogImage = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(`#${decodedTag}`)}&topic=${encodeURIComponent("Tagged Notes")}`;
@@ -26,10 +37,17 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_CONFIG.url),
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    robots:
+      indexableCount >= 2
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
     openGraph: {
       title,
       description,
-      url: `${SITE_CONFIG.url}/notes/tags/${tag}`,
+      url: canonicalUrl,
       siteName: SITE_CONFIG.name,
       images: [
         {

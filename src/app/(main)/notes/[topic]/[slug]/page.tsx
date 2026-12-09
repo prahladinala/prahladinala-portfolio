@@ -3,6 +3,7 @@ import {
   getNotesByTopic,
   getNoteTopics,
   getTopicName,
+  MIN_INDEXABLE_WORDS,
 } from "@/lib/mdx";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -11,7 +12,13 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, Clock, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Clock,
+  Sparkles,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ReadingToolbar } from "@/components/reading-toolbar-v2";
 import { Pre } from "@/components/mdx/pre";
@@ -41,6 +48,7 @@ import { ScrollToTop } from "@/components/scroll-to-top";
 import { ViewCounter } from "@/components/view-counter";
 import { NoteHighlighter } from "@/components/notes/note-highlighter";
 import { ReadingTracker } from "@/components/notes/reading-tracker";
+import { NoteTags } from "@/components/notes/note-tags";
 
 export async function generateStaticParams() {
   const topics = getNoteTopics();
@@ -63,10 +71,16 @@ export async function generateMetadata({
 }) {
   const { topic, slug } = await params;
   const note = getNoteBySlug(topic, slug);
-  if (!note) return {};
+  if (!note) {
+    return {
+      title: "Note Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const topicName = getTopicName(topic);
   const ogUrl = `${SITE_CONFIG.url}/notes/${topic}/${slug}`;
+  const isIndexable = note.meta.wordCount >= MIN_INDEXABLE_WORDS;
 
   // Create the dynamic OG Image URL
   const ogImage = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}`;
@@ -75,14 +89,34 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_CONFIG.url),
     title: `${note.meta.title} | ${topicName} Notes`,
     description: note.meta.description,
-    keywords: note.meta.tags?.join(", "), // Injected tags for SEO
+    keywords: note.meta.tags?.join(", "),
+    authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
+    robots: isIndexable
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large" as const,
+            "max-video-preview": -1,
+          },
+        }
+      : {
+          index: false,
+          follow: true,
+        },
     openGraph: {
       title: note.meta.title,
       description: note.meta.description,
       url: ogUrl,
       type: "article",
       publishedTime: note.meta.date,
-      authors: ["Prahlad Inala"],
+      modifiedTime: note.meta.updatedAt || note.meta.date,
+      section: topicName,
+      tags: note.meta.tags,
+      authors: [SITE_CONFIG.name],
       images: [
         {
           url: ogImage,
@@ -97,6 +131,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: note.meta.title,
       description: note.meta.description,
+      creator: SITE_CONFIG.twitterHandle,
       images: [ogImage],
     },
     alternates: {
@@ -135,31 +170,58 @@ export default async function NotePage({
     },
   };
 
-  // Structured Data (JSON-LD) for SEO
+  // Structured Data (JSON-LD) for SEO & AI Search
+  const canonicalUrl = `${SITE_CONFIG.url}/notes/${topic}/${slug}`;
+  const ogImageUrl = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}`;
+  const articleImages = [
+    ogImageUrl,
+    ...(note.meta.images || []).map((img) =>
+      img.startsWith("http")
+        ? img
+        : `${SITE_CONFIG.url}${img.startsWith("/") ? img : `/${img}`}`,
+    ),
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
+    "@id": `${canonicalUrl}#article`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
     headline: note.meta.title,
-    image: [
-      `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(note.meta.title)}&topic=${encodeURIComponent(topicName)}&date=${encodeURIComponent(note.meta.date)}`,
-    ],
+    image: articleImages,
     description: note.meta.description,
     author: {
       "@type": "Person",
-      name: "Prahlad Inala",
+      name: SITE_CONFIG.name,
       url: SITE_CONFIG.url,
     },
     datePublished: note.meta.date,
     dateModified: note.meta.updatedAt || note.meta.date,
+    wordCount: note.meta.wordCount,
+    timeRequired: `PT${note.meta.readingTime}M`,
+    articleSection: topicName,
+    keywords: note.meta.tags?.join(", "),
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
     publisher: {
-      "@type": "Organization",
-      name: "Prahlad Inala",
+      "@type": "Person",
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_CONFIG.url}/logo.png`,
+        url: `${SITE_CONFIG.url}/avatar.webp`,
       },
     },
-    url: `${SITE_CONFIG.url}/notes/${topic}/${slug}`,
+    isPartOf: {
+      "@type": "Blog",
+      "@id": `${SITE_CONFIG.url}/notes#blog`,
+      name: `${SITE_CONFIG.name} Digital Notes`,
+      url: `${SITE_CONFIG.url}/notes`,
+    },
+    url: canonicalUrl,
   };
 
   const breadcrumbList = {
@@ -239,8 +301,6 @@ export default async function NotePage({
             title={note.meta.title}
           />
 
-          <NoteHighlighter />
-
           <div
             id="pdf-content"
             className="rounded-xl transition-all duration-300"
@@ -282,7 +342,7 @@ export default async function NotePage({
                       note.meta.difficulty === "Intermediate" &&
                         "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25",
                       note.meta.difficulty === "Advanced" &&
-                        "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
+                        "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25",
                     )}
                   >
                     <span>🎯</span> {note.meta.difficulty}
@@ -291,19 +351,7 @@ export default async function NotePage({
                 {settings.showViews && <ViewCounter slug={slug} />}
               </div>
 
-              {note.meta.tags && note.meta.tags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 mt-4 print:hidden">
-                  {note.meta.tags.map((tag) => (
-                    <Link
-                      key={tag}
-                      href={`/notes/tags/${tag.toLowerCase()}`}
-                      className="px-2.5 py-0.5 bg-muted/50 border border-border/50 hover:bg-primary/10 hover:border-primary/30 rounded-full text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      #{tag}
-                    </Link>
-                  ))}
-                </div>
-              )}
+              <NoteTags tags={note.meta.tags} />
 
               {note.meta.description && (
                 <p className="mt-6 text-xl text-muted-foreground leading-relaxed print:text-black">
@@ -463,12 +511,17 @@ export default async function NotePage({
                               <span className="text-[11px] font-medium text-muted-foreground">
                                 ⚡ {r.readingTime} min read
                               </span>
-                              <span className={cn(
-                                "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
-                                r.difficulty === "Beginner" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-                                r.difficulty === "Intermediate" && "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-                                r.difficulty === "Advanced" && "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
-                              )}>
+                              <span
+                                className={cn(
+                                  "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
+                                  r.difficulty === "Beginner" &&
+                                    "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+                                  r.difficulty === "Intermediate" &&
+                                    "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+                                  r.difficulty === "Advanced" &&
+                                    "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+                                )}
+                              >
                                 🎯 {r.difficulty}
                               </span>
                             </div>
@@ -508,7 +561,7 @@ export default async function NotePage({
           {/* Edit on GitHub */}
           <div className="mt-12 pt-8 border-t border-border text-center print:hidden">
             <a
-              href={`https://github.com/prahladinala/prahladinala-portfolio/edit/master/src/content/notes/${topic}/${slug}.mdx`}
+              href={`https://github.com/prahladinala/prahladinala-portfolio/edit/master/src/content/notes/${slug}.mdx`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
