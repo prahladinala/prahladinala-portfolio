@@ -53,7 +53,7 @@ export function selectFeaturedProject(
   })[0];
 }
 
-/** Order remaining projects so visual, shipped products appear first. */
+/** Order remaining projects so visual, shipped flagship products appear first. */
 export function sortProjectsForShowcase(projects: Project[]): Project[] {
   return [...projects].sort((a, b) => {
     const scoreA =
@@ -61,6 +61,11 @@ export function sortProjectsForShowcase(projects: Project[]): Project[] {
     const scoreB =
       (b.featured ? 4 : 0) + (b.image ? 2 : 0) + (b.liveUrl ? 1 : 0);
     if (scoreA !== scoreB) return scoreB - scoreA;
+    const idxA = FLAGSHIP_ORDER.indexOf(a.id);
+    const idxB = FLAGSHIP_ORDER.indexOf(b.id);
+    const rankA = idxA === -1 ? 999 : idxA;
+    const rankB = idxB === -1 ? 999 : idxB;
+    if (rankA !== rankB) return rankA - rankB;
     return a.title.localeCompare(b.title);
   });
 }

@@ -24,6 +24,8 @@ const ProjectModal = dynamic(
   { ssr: false },
 );
 
+const MAX_HOMEPAGE_GRID_PROJECTS = 3;
+
 export function ProjectsSection({ projects }: { projects: Project[] }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("All");
@@ -65,6 +67,11 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
     [gridPool, activeCategory, activeTech],
   );
 
+  const visibleProjects = filteredProjects.slice(0, MAX_HOMEPAGE_GRID_PROJECTS);
+  const hasMoreProjects =
+    projects.length > visibleProjects.length + (featuredProject ? 1 : 0) ||
+    filteredProjects.length > visibleProjects.length;
+
   const resetFilters = () => {
     setActiveCategory("All");
     setActiveTech(null);
@@ -103,9 +110,9 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
           onReset={resetFilters}
         />
 
-        {/* Project Grid */}
+        {/* Project Grid (Capped to 1 balanced row on landing page) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
+          {visibleProjects.map((project) => (
             <div key={project.id} className="animate-in fade-in duration-200">
               <ProjectCard
                 project={project}
@@ -115,7 +122,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
           ))}
         </div>
 
-        {filteredProjects.length === 0 && (
+        {visibleProjects.length === 0 && (
           <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-border bg-muted/20">
             <p className="text-muted-foreground mb-4">
               No projects match both{" "}
@@ -138,8 +145,14 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
           </div>
         )}
 
-        {/* View All Projects Landing Pages Link */}
-        <div className="mt-14 text-center">
+        {/* View All Projects Directory CTA */}
+        <div className="mt-12 flex flex-col items-center gap-3 text-center">
+          {filteredProjects.length > visibleProjects.length && (
+            <p className="text-xs text-muted-foreground">
+              Showing {visibleProjects.length} of {filteredProjects.length}{" "}
+              matching projects on the homepage
+            </p>
+          )}
           <Link
             href="/projects"
             className={cn(
@@ -147,7 +160,11 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
               "rounded-full px-8 py-5 border-border hover:border-primary/50 text-foreground shadow-xs gap-2",
             )}
           >
-            <span>Explore All Projects &amp; Landing Pages</span>
+            <span>
+              {hasMoreProjects
+                ? `View All ${projects.length} Projects & Landing Pages`
+                : "Explore All Projects & Landing Pages"}
+            </span>
             <ArrowRight className="w-4 h-4 text-primary" />
           </Link>
         </div>
