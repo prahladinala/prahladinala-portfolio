@@ -14,6 +14,7 @@ interface NotesSharePopupProps {
   whatsappUrl: string;
   linkedinUrl: string;
   promptHeading?: string;
+  closeAllPopupsOnDismiss?: boolean;
 }
 
 export const SHARE_POPUP_OPEN_EVENT = "prahlad-notes-share-popup-open";
@@ -27,9 +28,12 @@ export function NotesSharePopup({
   whatsappUrl,
   linkedinUrl,
   promptHeading = "Enjoying this guide?",
+  closeAllPopupsOnDismiss = false,
 }: NotesSharePopupProps) {
   const pathname = usePathname() || "";
-  const [visible, setVisible] = useState(false);
+  const [triggered, setTriggered] = useState(false);
+  const [dismissedShare, setDismissedShare] = useState(false);
+  const [dismissedChat, setDismissedChat] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
   const triggeredRef = useRef(false);
@@ -89,7 +93,7 @@ export function NotesSharePopup({
         }
         window.dispatchEvent(new Event(SHARE_POPUP_OPEN_EVENT));
         triggerHaptic(8);
-        setVisible(true);
+        setTriggered(true);
       }
     };
 
@@ -102,11 +106,28 @@ export function NotesSharePopup({
     };
   }, [sessionKey]);
 
-  if (!visible) return null;
+  const showShare = !dismissedShare;
+  const showChat = !dismissedChat;
+  const showBoth = showShare && showChat;
 
-  const dismiss = () => {
+  if (!triggered || (!showShare && !showChat)) return null;
+
+  const dismissPopup = (target: "share" | "chat") => {
     triggerHaptic(6);
-    setVisible(false);
+    if (closeAllPopupsOnDismiss) {
+      setDismissedShare(true);
+      setDismissedChat(true);
+      return;
+    }
+    if (target === "share") {
+      setDismissedShare(true);
+      activeSlideRef.current = 1;
+      setActiveSlide(1);
+    } else {
+      setDismissedChat(true);
+      activeSlideRef.current = 0;
+      setActiveSlide(0);
+    }
   };
 
   const scrollToSlide = (index: 0 | 1) => {
@@ -123,6 +144,7 @@ export function NotesSharePopup({
   };
 
   const handleCarouselScroll = () => {
+    if (!showBoth) return;
     const el = carouselRef.current;
     if (!el) return;
     const maxLeft = el.scrollWidth - el.clientWidth;
@@ -136,7 +158,7 @@ export function NotesSharePopup({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !carouselRef.current) return;
+    if (!showBoth || e.pointerType !== "mouse" || !carouselRef.current) return;
     dragStateRef.current = {
       dragging: true,
       moved: false,
@@ -175,7 +197,7 @@ export function NotesSharePopup({
       toast.success("Link copied — thanks for sharing!");
       window.setTimeout(() => {
         setCopied(false);
-        setVisible(false);
+        dismissPopup("share");
       }, 1000);
     } catch {
       toast.error("Could not copy link.");
@@ -191,7 +213,7 @@ export function NotesSharePopup({
           text: `Check out this guide: ${title}`,
           url,
         });
-        setVisible(false);
+        dismissPopup("share");
         return;
       }
       await handleCopy();
@@ -205,6 +227,7 @@ export function NotesSharePopup({
 
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
+  const cardWidthClass = showBoth ? "w-[calc(100%-2.25rem)]" : "w-full";
 
   return (
     <aside
@@ -220,198 +243,201 @@ export function NotesSharePopup({
         onPointerUp={stopMouseDrag}
         onPointerCancel={stopMouseDrag}
         onClickCapture={handleCaptureClick}
-        className="flex items-stretch gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-3 scroll-px-3 overscroll-x-contain touch-pan-x select-none"
+        className={cn(
+          "flex items-stretch gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-3 scroll-px-3 overscroll-x-contain touch-pan-x select-none",
+          !showBoth && "overflow-x-hidden",
+        )}
       >
         {/* Slide 1: Share Popup */}
-        <div
-          data-slide="share"
-          className="w-[calc(100%-2.25rem)] shrink-0 snap-start snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between"
-        >
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Dismiss popup"
-            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+        {showShare && (
+          <div
+            data-slide="share"
+            className={cn(
+              cardWidthClass,
+              "shrink-0 snap-start snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between",
+            )}
           >
-            <X className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-start gap-3 pr-7">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/20 flex items-center justify-center shrink-0">
-              <Heart className="w-5 h-5 fill-current" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-bold text-foreground leading-tight">
-                {promptHeading}
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
-                Share &ldquo;{title}&rdquo; if you found it helpful.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  triggerHaptic(6);
-                  setVisible(false);
-                }}
-                aria-label="Share on X"
-                className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  triggerHaptic(6);
-                  setVisible(false);
-                }}
-                aria-label="Share on LinkedIn"
-                className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <button
-                type="button"
-                onClick={() => void handleCopy()}
-                aria-label="Copy article link"
-                className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
-              >
-                {copied ? (
-                  <Check className="w-4 h-4 text-emerald-500" />
-                ) : (
-                  <Link2 className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-
             <button
               type="button"
-              onClick={() => void handleNativeShare()}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:bg-primary/90 active:scale-[0.98] transition-all cursor-pointer"
+              onClick={() => dismissPopup("share")}
+              aria-label="Dismiss share popup"
+              className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Share</span>
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-start gap-3 pr-7">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/20 flex items-center justify-center shrink-0">
+                <Heart className="w-5 h-5 fill-current" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-foreground leading-tight">
+                  {promptHeading}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                  Share &ldquo;{title}&rdquo; if you found it helpful.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => dismissPopup("share")}
+                  aria-label="Share on X"
+                  className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors"
+                >
+                  <Twitter className="w-4 h-4" />
+                </a>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => dismissPopup("share")}
+                  aria-label="Share on LinkedIn"
+                  className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy()}
+                  aria-label="Copy article link"
+                  className="w-9 h-9 rounded-xl border border-border bg-muted/50 hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
+                >
+                  {copied ? (
+                    <Check className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Link2 className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:bg-primary/90 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Slide 2: Chat / Connect Popup */}
+        {showChat && (
+          <div
+            data-slide="chat"
+            className={cn(
+              cardWidthClass,
+              "shrink-0 snap-end snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between",
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => dismissPopup("chat")}
+              aria-label="Dismiss chat popup"
+              className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-start gap-3 pr-7">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                <WhatsApp className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-foreground leading-tight">
+                  Want to connect?
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                  Let&apos;s chat on WhatsApp or connect on LinkedIn.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => dismissPopup("chat")}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold transition-all active:scale-[0.98]"
+              >
+                <WhatsApp className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
+
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => dismissPopup("chat")}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#0a66c2]/30 bg-[#0a66c2]/12 text-[#0a66c2] dark:text-[#60a5fa] hover:bg-[#0a66c2]/20 text-xs font-semibold transition-all active:scale-[0.98]"
+              >
+                <Linkedin className="w-3.5 h-3.5 shrink-0" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Interactive Swipe / Switch Pill Indicator (shown while both popups are open) */}
+      {showBoth && (
+        <div className="mt-1.5 flex justify-center">
+          <div
+            role="tablist"
+            aria-label="Popup slides"
+            className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/95 backdrop-blur-md px-1.5 py-0.5 shadow-lg"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSlide === 0}
+              onClick={() => scrollToSlide(0)}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
+                activeSlide === 0
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full",
+                  activeSlide === 0 ? "bg-current" : "bg-muted-foreground/50",
+                )}
+              />
+              Share
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSlide === 1}
+              onClick={() => scrollToSlide(1)}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
+                activeSlide === 1
+                  ? "bg-emerald-500 text-white"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full",
+                  activeSlide === 1 ? "bg-current" : "bg-muted-foreground/50",
+                )}
+              />
+              Chat
             </button>
           </div>
         </div>
-
-        {/* Slide 2: Chat / Connect Popup */}
-        <div
-          data-slide="chat"
-          className="w-[calc(100%-2.25rem)] shrink-0 snap-end snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between"
-        >
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Dismiss popup"
-            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-start gap-3 pr-7">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 flex items-center justify-center shrink-0">
-              <WhatsApp className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-bold text-foreground leading-tight">
-                Want to connect?
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
-                Let&apos;s chat on WhatsApp or connect on LinkedIn.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                triggerHaptic(8);
-                setVisible(false);
-              }}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold transition-all active:scale-[0.98]"
-            >
-              <WhatsApp className="w-3.5 h-3.5 shrink-0" />
-              <span>WhatsApp</span>
-            </a>
-
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                triggerHaptic(8);
-                setVisible(false);
-              }}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#0a66c2]/30 bg-[#0a66c2]/12 text-[#0a66c2] dark:text-[#60a5fa] hover:bg-[#0a66c2]/20 text-xs font-semibold transition-all active:scale-[0.98]"
-            >
-              <Linkedin className="w-3.5 h-3.5 shrink-0" />
-              <span>LinkedIn</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Interactive Swipe / Switch Pill Indicator */}
-      <div className="mt-1.5 flex justify-center">
-        <div
-          role="tablist"
-          aria-label="Popup slides"
-          className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/95 backdrop-blur-md px-1.5 py-0.5 shadow-lg"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSlide === 0}
-            onClick={() => scrollToSlide(0)}
-            className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
-              activeSlide === 0
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <span
-              className={cn(
-                "w-1.5 h-1.5 rounded-full",
-                activeSlide === 0 ? "bg-current" : "bg-muted-foreground/50",
-              )}
-            />
-            Share
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSlide === 1}
-            onClick={() => scrollToSlide(1)}
-            className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
-              activeSlide === 1
-                ? "bg-emerald-500 text-white"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <span
-              className={cn(
-                "w-1.5 h-1.5 rounded-full",
-                activeSlide === 1 ? "bg-current" : "bg-muted-foreground/50",
-              )}
-            />
-            Chat
-          </button>
-        </div>
-      </div>
+      )}
     </aside>
   );
 }

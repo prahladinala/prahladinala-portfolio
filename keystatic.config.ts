@@ -42,6 +42,12 @@ export default config({
           defaultValue: true,
           description: "Enable or disable share buttons on notes.",
         }),
+        closeAllPopupsOnDismiss: fields.checkbox({
+          label: "Close All Notes Popups Together",
+          defaultValue: false,
+          description:
+            "When enabled, dismissing Share or Chat closes both popups; when disabled, closing one leaves the other visible until dismissed.",
+        }),
         showRelatedNotes: fields.checkbox({
           label: "Show Related Notes",
           defaultValue: true,

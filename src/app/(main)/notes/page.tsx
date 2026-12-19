@@ -266,6 +266,7 @@ export default function NotesIndexPage() {
         whatsappUrl={whatsappUrl}
         linkedinUrl={linkedinUrl}
         promptHeading="Enjoying Digital Notes?"
+        closeAllPopupsOnDismiss={settings.closeAllPopupsOnDismiss}
       />
     </div>
   );

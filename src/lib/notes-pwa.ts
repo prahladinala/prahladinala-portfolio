@@ -1,6 +1,44 @@
 export const OFFLINE_CACHE_NAME = "prahlad-notes-offline-v1";
 export const OFFLINE_UPDATED_EVENT = "prahlad-notes-offline-updated";
 
+/** Detect social in-app browsers (e.g. LinkedIn, Instagram, Facebook) that trap links inside a WebView. */
+export function getInAppBrowserInfo(userAgent?: string): {
+  isInApp: boolean;
+  appName: string | null;
+  isAndroid: boolean;
+  isIos: boolean;
+} {
+  const ua =
+    userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent || "" : "");
+  const isAndroid = /Android/i.test(ua);
+  const isIos = /iPad|iPhone|iPod/i.test(ua);
+
+  let appName: string | null = null;
+  if (/LinkedInApp|com\.linkedin\.android/i.test(ua)) appName = "LinkedIn";
+  else if (/WhatsApp/i.test(ua)) appName = "WhatsApp";
+  else if (/FBAN|FBAV/i.test(ua)) appName = "Facebook";
+  else if (/Instagram/i.test(ua)) appName = "Instagram";
+  else if (/Twitter/i.test(ua)) appName = "X";
+  else if (/Line\//i.test(ua)) appName = "LINE";
+
+  return {
+    isInApp: appName !== null,
+    appName,
+    isAndroid,
+    isIos,
+  };
+}
+
+/**
+ * Builds an Android Intent URI targeting Chrome so tapping it inside an in-app
+ * WebView breaks out to Chrome / the installed Digital Notes WebAPK.
+ */
+export function buildAndroidChromeIntentUrl(pageUrl: string): string {
+  const withoutScheme = pageUrl.replace(/^https?:\/\//i, "");
+  return `intent://${withoutScheme}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(pageUrl)};end;`;
+}
+
 /** Trigger subtle native-like haptic tap where supported (Android/Chromium). */
 export function triggerHaptic(durationMs = 8) {
   if (

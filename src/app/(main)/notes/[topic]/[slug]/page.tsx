@@ -602,6 +602,7 @@ export default async function NotePage({
         url={canonicalUrl}
         whatsappUrl={whatsappUrl}
         linkedinUrl={linkedinUrl}
+        closeAllPopupsOnDismiss={settings.closeAllPopupsOnDismiss}
       />
     </>
   );

@@ -96,6 +96,7 @@ export type Settings = {
   showViews: boolean;
   showTableOfContents: boolean;
   showShareButtons: boolean;
+  closeAllPopupsOnDismiss: boolean;
   showRelatedNotes: boolean;
   showOpenSource: boolean;
   showTestimonials: boolean;
@@ -114,6 +115,7 @@ export const getSettings = cache((): Settings => {
     showViews: false,
     showTableOfContents: true,
     showShareButtons: true,
+    closeAllPopupsOnDismiss: false,
     showRelatedNotes: true,
     showOpenSource: false,
     showTestimonials: false,

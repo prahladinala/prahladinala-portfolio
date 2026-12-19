@@ -3,6 +3,7 @@
   "showViews": false,
   "showTableOfContents": true,
   "showShareButtons": true,
+  "closeAllPopupsOnDismiss": false,
   "showRelatedNotes": true,
   "showOpenSource": false,
   "showTestimonials": false,

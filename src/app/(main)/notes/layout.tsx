@@ -14,6 +14,7 @@ import { NotesKeyboardShortcuts } from "@/components/notes/keyboard-shortcuts-li
 import { NotesPwaProvider } from "@/components/notes/notes-pwa-provider";
 import { NotesAppBar } from "@/components/notes/notes-app-bar";
 import { NotesBottomNav } from "@/components/notes/notes-bottom-nav";
+import { NotesInAppBanner } from "@/components/notes/notes-in-app-banner";
 import { SITE_ICONS } from "@/config/constants";
 
 export const metadata: Metadata = {
@@ -76,7 +77,10 @@ export default function NotesLayout({
         <NotesAppBar topics={topics} />
         <div className="container mx-auto px-4 md:px-6 max-w-7xl pt-[72px] pb-24 md:pt-24 md:pb-12 flex flex-col md:flex-row gap-8">
           <NotesSidebar topics={topics} />
-          <main className="flex-1 min-w-0">{children}</main>
+          <main className="flex-1 min-w-0">
+            <NotesInAppBanner />
+            {children}
+          </main>
         </div>
         <NotesBottomNav topics={topics} allNotes={allNotes} />
       </NotesPwaProvider>

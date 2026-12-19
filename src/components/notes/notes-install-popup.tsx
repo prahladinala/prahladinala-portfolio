@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { AlertCircle, Check, Copy, Download, Loader2, X } from "lucide-react";
+import { AlertCircle, Download, Loader2, X } from "lucide-react";
 import { useNotesPwa } from "@/components/notes/notes-pwa-provider";
 import { SHARE_POPUP_OPEN_EVENT } from "@/components/notes/notes-share-popup";
 import { triggerHaptic } from "@/lib/notes-pwa";
-import { toast } from "@/components/ui/toast";
 
 const DISMISS_SESSION_KEY = "prahlad-notes-install-dismissed";
 const FIRST_SEEN_SESSION_KEY = "prahlad-notes-first-seen-at";
@@ -25,7 +24,6 @@ export function NotesInstallPopup() {
 
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
@@ -101,7 +99,13 @@ export function NotesInstallPopup() {
     }
   }, [installChecked, isInstalled]);
 
-  if (!installChecked || isInstalled || dismissed || !ready) {
+  if (
+    !installChecked ||
+    isInstalled ||
+    installPlatform === "in-app" ||
+    dismissed ||
+    !ready
+  ) {
     return null;
   }
 
@@ -113,17 +117,6 @@ export function NotesInstallPopup() {
       sessionStorage.setItem(DISMISS_SESSION_KEY, "1");
     } catch {
       // Ignore sessionStorage errors
-    }
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      toast.success("Link copied! Open in Chrome or Safari to install.");
-      window.setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      toast.error("Could not copy link. Copy the URL from your browser bar.");
     }
   };
 
@@ -171,22 +164,8 @@ export function NotesInstallPopup() {
           className="mt-2.5 p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <div className="flex-1 space-y-1.5">
+          <div className="flex-1">
             <p className="leading-snug">{installError}</p>
-            {installPlatform === "in-app" && (
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-semibold text-[11px] cursor-pointer transition-colors"
-              >
-                {copiedLink ? (
-                  <Check className="w-3 h-3" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-                {copiedLink ? "Link Copied" : "Copy Note Link"}
-              </button>
-            )}
           </div>
         </div>
       )}

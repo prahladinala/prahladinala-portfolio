@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { STORAGE_KEYS } from "@/config/constants";
 import {
   OFFLINE_UPDATED_EVENT,
+  getInAppBrowserInfo,
   getOfflineSavedPaths,
   removeNoteOffline,
   saveNoteOffline,
@@ -79,7 +80,7 @@ export function useNotesPwa() {
 function detectInstallPlatform(): InstallPlatform {
   if (typeof navigator === "undefined") return "other";
   const ua = navigator.userAgent || "";
-  if (/LinkedInApp|WhatsApp|FBAN|FBAV|Instagram|Twitter|Line\//i.test(ua)) {
+  if (getInAppBrowserInfo(ua).isInApp) {
     return "in-app";
   }
   const isIos = /iPad|iPhone|iPod/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
