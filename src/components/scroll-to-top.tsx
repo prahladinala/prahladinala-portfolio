@@ -31,7 +31,7 @@ export function ScrollToTop() {
       onClick={scrollToTop}
       className={cn(
         "fixed right-4 md:right-6 p-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 z-40 print:hidden cursor-pointer",
-        isNotes ? "bottom-20 md:bottom-6" : "bottom-6",
+        isNotes ? "bottom-[84px] md:bottom-6" : "bottom-6",
         isVisible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-10 pointer-events-none",

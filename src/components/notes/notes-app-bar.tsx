@@ -147,7 +147,7 @@ export function NotesAppBar({ topics }: NotesAppBarProps) {
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 md:hidden bg-background/85 backdrop-blur-lg border-b border-border/60 pt-[env(safe-area-inset-top)] print:hidden"
+      className="fixed top-0 inset-x-0 z-50 md:hidden bg-background/85 backdrop-blur-xl backdrop-saturate-150 border-b border-border/75 shadow-xs pt-[env(safe-area-inset-top)] print:hidden"
       aria-label="Mobile Notes App Bar"
     >
       <div className="h-14 px-3 flex items-center justify-between gap-2">

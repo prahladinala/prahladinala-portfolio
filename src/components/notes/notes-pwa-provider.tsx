@@ -246,8 +246,9 @@ export function NotesPwaProvider({ children }: { children: React.ReactNode }) {
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw-notes.js", { scope: "/notes" })
+        .register("/sw-notes.js", { scope: "/notes", updateViaCache: "none" })
         .then((registration) => {
+          void registration.update();
           if (registration.waiting) {
             setWaitingWorker(registration.waiting);
           }

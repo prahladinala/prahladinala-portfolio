@@ -124,7 +124,7 @@ export function NotesInstallPopup() {
     <aside
       role="dialog"
       aria-label="Install Digital Notes App"
-      className="fixed bottom-20 inset-x-3 md:inset-x-auto md:bottom-20 md:right-6 md:w-[360px] z-40 rounded-2xl border border-border bg-card shadow-2xl p-3.5 animate-in fade-in slide-in-from-bottom-4 duration-200 print:hidden"
+      className="fixed bottom-[84px] inset-x-3 md:inset-x-auto md:bottom-6 md:right-6 md:w-[360px] z-[45] rounded-2xl border border-border/80 bg-card/90 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-inset ring-foreground/[0.06] shadow-2xl p-3.5 animate-in fade-in slide-in-from-bottom-4 duration-200 print:hidden"
     >
       <button
         type="button"

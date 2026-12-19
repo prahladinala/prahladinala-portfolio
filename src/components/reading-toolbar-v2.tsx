@@ -364,7 +364,7 @@ export function ReadingToolbar({
             className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               isPlaying
                 ? "bg-primary text-primary-foreground border-primary"
-                : "bg-card text-foreground border-border"
+                : "bg-card/80 backdrop-blur-md text-foreground border-border/80"
             }`}
           >
             {isPlaying ? (
@@ -376,7 +376,7 @@ export function ReadingToolbar({
           </button>
         )}
 
-        <div className="inline-flex items-center h-9 rounded-full border border-border bg-card px-1 shrink-0">
+        <div className="inline-flex items-center h-9 rounded-full border border-border/80 bg-card/80 backdrop-blur-md px-1 shrink-0">
           <button
             type="button"
             onClick={handleDecreaseFont}
@@ -415,7 +415,7 @@ export function ReadingToolbar({
             className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               theme === "focus" || resolvedTheme === "focus"
                 ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                : "bg-card text-muted-foreground border-border"
+                : "bg-card/80 backdrop-blur-md text-muted-foreground border-border/80"
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -431,7 +431,7 @@ export function ReadingToolbar({
             className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               isCompleted
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                : "bg-card text-muted-foreground border-border"
+                : "bg-card/80 backdrop-blur-md text-muted-foreground border-border/80"
             }`}
           >
             <CheckCircle
@@ -450,7 +450,7 @@ export function ReadingToolbar({
           className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             isSavedOffline
               ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-              : "bg-card text-muted-foreground border-border"
+              : "bg-card/80 backdrop-blur-md text-muted-foreground border-border/80"
           }`}
         >
           {isSavedOffline ? (
@@ -466,7 +466,7 @@ export function ReadingToolbar({
           onClick={handleDownloadPDF}
           disabled={isGeneratingPdf}
           aria-label="Download Note as PDF"
-          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border/80 bg-card/80 backdrop-blur-md text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
         >
           {isGeneratingPdf ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />

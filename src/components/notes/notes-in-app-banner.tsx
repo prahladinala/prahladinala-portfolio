@@ -83,7 +83,7 @@ export function NotesInAppBanner() {
     <div
       role="region"
       aria-label="Open in Digital Notes app"
-      className="md:hidden mb-4 p-3 rounded-2xl border border-primary/30 bg-primary/8 flex items-center justify-between gap-2.5 shadow-2xs print:hidden"
+      className="md:hidden mb-4 p-3 rounded-2xl border border-primary/30 bg-card/88 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-foreground/[0.05] flex items-center justify-between gap-2.5 shadow-sm print:hidden"
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <div className="w-9 h-9 rounded-xl bg-zinc-950 border border-border/70 flex items-center justify-center shrink-0 overflow-hidden">

@@ -1,6 +1,9 @@
-const SHELL_CACHE = "prahlad-notes-shell-v3";
+const SHELL_CACHE = "prahlad-notes-shell-v4";
 const OFFLINE_CACHE = "prahlad-notes-offline-v1";
-const ASSET_CACHE = "prahlad-notes-assets-v3";
+const ASSET_CACHE = "prahlad-notes-assets-v4";
+const IS_LOCAL_DEV =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1";
 
 const PRECACHE_URLS = [
   "/notes",
@@ -77,8 +80,22 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 1. Static & immutable assets: Cache-First (avoid redundant CDN revalidation requests)
+  // 1. Static & immutable assets:
+  //    - In local dev (`localhost` / `127.0.0.1`), Next.js reuses unhashed CSS/JS URLs, so use Network-First.
+  //    - In production (hashed immutable chunks), use Cache-First to avoid redundant CDN requests.
   if (isStaticAsset(url.pathname)) {
+    if (IS_LOCAL_DEV && url.pathname.startsWith("/_next/static/")) {
+      event.respondWith(
+        fetch(request, { cache: "no-store" }).catch(async () => {
+          const cache = await caches.open(ASSET_CACHE);
+          return (
+            (await cache.match(request)) || new Response("", { status: 504 })
+          );
+        }),
+      );
+      return;
+    }
+
     event.respondWith(
       caches.open(ASSET_CACHE).then(async (cache) => {
         const cached = await cache.match(request);

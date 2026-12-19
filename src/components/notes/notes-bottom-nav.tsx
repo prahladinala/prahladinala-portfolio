@@ -151,24 +151,24 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
     <>
       <nav
         aria-label="Mobile Notes Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-background/90 backdrop-blur-lg border-t border-border/70 pb-[env(safe-area-inset-bottom)] print:hidden"
+        className="fixed inset-x-3 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-50 md:hidden bg-card/88 backdrop-blur-2xl backdrop-saturate-150 border border-border/80 ring-1 ring-inset ring-foreground/[0.06] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.32)] rounded-[26px] print:hidden"
       >
-        <div className="grid grid-cols-5 h-16 px-1">
+        <div className="grid grid-cols-5 h-[62px] px-1.5 items-center">
           <Link
             href="/notes"
             prefetch={false}
             onClick={() => triggerHaptic(6)}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+              "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[18px] text-[10px] font-medium transition-all active:scale-95",
               isHomeActive
-                ? "text-primary font-semibold"
+                ? "bg-primary/12 text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Home
               className={cn(
-                "w-5 h-5 transition-transform",
-                isHomeActive && "scale-110",
+                "w-[19px] h-[19px] transition-transform",
+                isHomeActive && "scale-105",
               )}
             />
             <span>Home</span>
@@ -187,13 +187,13 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
               setTopicsOpen(true);
             }}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer",
+              "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[18px] text-[10px] font-medium transition-all active:scale-95 cursor-pointer",
               topicsOpen
-                ? "text-primary font-semibold"
+                ? "bg-primary/12 text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Folder className="w-5 h-5" />
+            <Folder className="w-[19px] h-[19px]" />
             <span>Topics</span>
           </button>
 
@@ -204,13 +204,13 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
               setSearchOpen(true);
             }}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer",
+              "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[18px] text-[10px] font-medium transition-all active:scale-95 cursor-pointer",
               searchOpen
-                ? "text-primary font-semibold"
+                ? "bg-primary/12 text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-[19px] h-[19px]" />
             <span>Search</span>
           </button>
 
@@ -219,15 +219,18 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
             prefetch={false}
             onClick={() => triggerHaptic(6)}
             className={cn(
-              "relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+              "relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[18px] text-[10px] font-medium transition-all active:scale-95",
               isSavedActive
-                ? "text-primary font-semibold"
+                ? "bg-primary/12 text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <div className="relative">
               <Bookmark
-                className={cn("w-5 h-5", isSavedActive && "fill-current")}
+                className={cn(
+                  "w-[19px] h-[19px]",
+                  isSavedActive && "fill-current",
+                )}
               />
               {bookmarkCount > 0 && (
                 <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center tabular-nums">
@@ -243,16 +246,16 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
             prefetch={false}
             onClick={() => triggerHaptic(6)}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+              "flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[18px] text-[10px] font-medium transition-all active:scale-95",
               isStatsActive
-                ? "text-primary font-semibold"
+                ? "bg-primary/12 text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Trophy
               className={cn(
-                "w-5 h-5",
-                isStatsActive ? "text-amber-500 scale-110" : "",
+                "w-[19px] h-[19px]",
+                isStatsActive ? "text-amber-500 scale-105" : "",
               )}
             />
             <span>Stats</span>
@@ -273,7 +276,7 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
                 }
               : undefined
           }
-          className="rounded-t-3xl max-h-[82dvh] flex flex-col pb-[env(safe-area-inset-bottom)] px-0 gap-0"
+          className="rounded-t-3xl max-h-[82dvh] flex flex-col pb-[env(safe-area-inset-bottom)] px-0 gap-0 bg-popover/92 backdrop-blur-2xl backdrop-saturate-150 border-border/80"
         >
           <button
             type="button"
@@ -619,9 +622,9 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
                 }
               : undefined
           }
-          className="inset-x-0 top-0 h-[100dvh] max-h-[100dvh] flex flex-col pt-[env(safe-area-inset-top)] pb-0 px-0 gap-0 border-b border-border/60 rounded-none"
+          className="inset-x-0 top-0 h-[100dvh] max-h-[100dvh] flex flex-col pt-[env(safe-area-inset-top)] pb-0 px-0 gap-0 border-b border-border/75 rounded-none bg-popover/92 backdrop-blur-2xl backdrop-saturate-150"
         >
-          <SheetHeader className="px-4 py-3 border-b border-border/60 shrink-0 bg-background/95 backdrop-blur-md">
+          <SheetHeader className="px-4 py-3 border-b border-border/75 shrink-0 bg-background/85 backdrop-blur-xl backdrop-saturate-150">
             <SheetTitle className="sr-only">Search Digital Notes</SheetTitle>
             <form
               onSubmit={(e) => {

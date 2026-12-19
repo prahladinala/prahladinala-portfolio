@@ -233,7 +233,7 @@ export function NotesSharePopup({
     <aside
       role="dialog"
       aria-label="Share note or connect with Prahlad"
-      className="md:hidden fixed bottom-[76px] inset-x-0 z-40 animate-in fade-in slide-in-from-bottom-4 duration-200 print:hidden"
+      className="md:hidden fixed bottom-[84px] inset-x-0 z-[45] animate-in fade-in slide-in-from-bottom-4 duration-200 print:hidden"
     >
       <div
         ref={carouselRef}
@@ -254,7 +254,7 @@ export function NotesSharePopup({
             data-slide="share"
             className={cn(
               cardWidthClass,
-              "shrink-0 snap-start snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between",
+              "shrink-0 snap-start snap-always rounded-2xl border border-border/80 bg-card/90 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-inset ring-foreground/[0.06] shadow-2xl p-3.5 relative flex flex-col justify-between",
             )}
           >
             <button
@@ -334,7 +334,7 @@ export function NotesSharePopup({
             data-slide="chat"
             className={cn(
               cardWidthClass,
-              "shrink-0 snap-end snap-always rounded-2xl border border-border bg-card shadow-2xl p-3.5 relative flex flex-col justify-between",
+              "shrink-0 snap-end snap-always rounded-2xl border border-border/80 bg-card/90 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-inset ring-foreground/[0.06] shadow-2xl p-3.5 relative flex flex-col justify-between",
             )}
           >
             <button
@@ -393,7 +393,7 @@ export function NotesSharePopup({
           <div
             role="tablist"
             aria-label="Popup slides"
-            className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/95 backdrop-blur-md px-1.5 py-0.5 shadow-lg"
+            className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/90 backdrop-blur-xl px-1.5 py-0.5 shadow-lg"
           >
             <button
               type="button"

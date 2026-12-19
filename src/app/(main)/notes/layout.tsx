@@ -75,7 +75,7 @@ export default function NotesLayout({
       <NotesKeyboardShortcuts />
       <NotesPwaProvider>
         <NotesAppBar topics={topics} />
-        <div className="container mx-auto px-4 md:px-6 max-w-7xl pt-[72px] pb-24 md:pt-24 md:pb-12 flex flex-col md:flex-row gap-8">
+        <div className="container mx-auto px-4 md:px-6 max-w-7xl pt-[72px] pb-28 md:pt-24 md:pb-12 flex flex-col md:flex-row gap-8">
           <NotesSidebar topics={topics} />
           <main className="flex-1 min-w-0">
             <NotesInAppBanner />

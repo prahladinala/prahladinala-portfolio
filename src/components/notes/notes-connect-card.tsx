@@ -15,7 +15,7 @@ export function NotesConnectCard({
   return (
     <section
       aria-label="Connect with Prahlad"
-      className="mt-6 p-4 sm:p-5 rounded-2xl border border-border/80 bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden"
+      className="mt-6 p-4 sm:p-5 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-foreground/[0.05] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden"
     >
       <div className="flex items-start sm:items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 flex items-center justify-center shrink-0">
