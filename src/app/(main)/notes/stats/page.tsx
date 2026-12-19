@@ -44,5 +44,5 @@ export const metadata = {
 export default function NotesStatsPage() {
   const notes = getAllNotes();
 
-  return <NotesStatsClient totalNotes={notes.length} />;
+  return <NotesStatsClient allNotes={notes} />;
 }

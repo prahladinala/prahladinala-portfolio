@@ -306,8 +306,10 @@ export function AIAssistant({
     <>
       <div
         className={cn(
-          "fixed bottom-6 z-40 w-14 h-14",
-          isNotes ? "left-6" : "right-6",
+          "hidden md:block fixed z-40 w-14 h-14",
+          isNotes
+            ? "bottom-20 md:bottom-6 left-4 md:left-6"
+            : "bottom-6 right-6",
         )}
       >
         <AnimatePresence>
@@ -365,8 +367,10 @@ export function AIAssistant({
             dragListener={false}
             dragMomentum={false}
             className={cn(
-              "fixed bottom-24 z-50 w-[calc(100vw-3rem)] sm:w-[380px] h-[500px] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden",
-              isNotes ? "left-6" : "right-6",
+              "hidden md:flex fixed z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] bg-card border border-border rounded-2xl shadow-2xl flex-col overflow-hidden",
+              isNotes
+                ? "bottom-36 md:bottom-24 left-4 md:left-6"
+                : "bottom-24 right-4 sm:right-6",
             )}
           >
             <ChatHeader

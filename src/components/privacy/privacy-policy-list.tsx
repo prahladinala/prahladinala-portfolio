@@ -138,7 +138,10 @@ export function PrivacyPolicyList({ policies }: { policies: PrivacyPolicy[] }) {
                   </div>
 
                   <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    <Link href={`/privacy-policy/${policy.slug}`}>
+                    <Link
+                      href={`/privacy-policy/${policy.slug}`}
+                      prefetch={false}
+                    >
                       {policy.shortTitle}
                     </Link>
                   </h3>
@@ -176,6 +179,7 @@ export function PrivacyPolicyList({ policies }: { policies: PrivacyPolicy[] }) {
                   </span>
                   <Link
                     href={`/privacy-policy/${policy.slug}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1 text-sm font-semibold text-primary group-hover:translate-x-0.5 transition-transform"
                   >
                     Read Policy

@@ -155,6 +155,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
           )}
           <Link
             href="/projects"
+            prefetch={false}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
               "rounded-full px-8 py-5 border-border hover:border-primary/50 text-foreground shadow-xs gap-2",

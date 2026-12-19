@@ -74,6 +74,7 @@ export function HeroSection() {
         </div>
         <Link
           href="/resume"
+          prefetch={false}
           className="mt-5 inline-flex md:hidden items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
         >
           <FileText className="h-3.5 w-3.5" />

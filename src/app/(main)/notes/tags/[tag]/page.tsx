@@ -1,15 +1,15 @@
 import { getAllTags, getNotesByTag, MIN_INDEXABLE_WORDS } from "@/lib/mdx";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import dayjs from "dayjs";
-import { Hash, Clock, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Clock, Hash } from "lucide-react";
+import { NotesList } from "@/components/notes-list";
+import { getSettings } from "@/lib/keystatic-data";
+import { SITE_CONFIG } from "@/config/constants";
 
 export async function generateStaticParams() {
   const tags = getAllTags();
   return tags.map((tag) => ({ tag }));
 }
-
-import { SITE_CONFIG } from "@/config/constants";
 
 export async function generateMetadata({
   params,
@@ -78,64 +78,49 @@ export default async function TagPage({
   const { tag } = await params;
   const decodedTag = decodeURIComponent(tag).toLowerCase();
   const notes = getNotesByTag(decodedTag);
+  const settings = getSettings();
 
   if (notes.length === 0) {
     notFound();
   }
 
+  const totalMinutes = notes.reduce((sum, n) => sum + (n.readingTime || 0), 0);
+
   return (
-    <div className="max-w-4xl pb-24">
+    <div className="max-w-4xl pb-24 space-y-5 md:space-y-7">
       <Link
         href="/notes/tags"
-        className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary mb-8 transition-colors"
+        className="hidden md:inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
       >
         <ArrowLeft className="w-4 h-4 mr-2" /> Back to all tags
       </Link>
 
-      <header className="mb-12">
-        <h1 className="text-4xl font-black mb-4 tracking-tight flex items-center gap-3">
-          <Hash className="w-8 h-8 text-primary" />
-          {decodedTag}
-        </h1>
-        <p className="text-xl text-muted-foreground">
-          {notes.length} note{notes.length !== 1 ? "s" : ""} with this tag
-        </p>
+      <header className="flex items-center gap-3 pb-3 md:pb-6 md:border-b border-border/60">
+        <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-primary/15 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+          <Hash className="w-5 h-5 md:w-6 md:h-6" />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-2xl md:text-3xl font-black tracking-tight leading-tight capitalize truncate">
+            {decodedTag}
+          </h1>
+          <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground mt-0.5 tabular-nums">
+            <span>
+              {notes.length} {notes.length === 1 ? "guide" : "guides"}
+            </span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" />
+              {totalMinutes} min
+            </span>
+          </div>
+        </div>
       </header>
 
-      <div className="grid gap-6">
-        {notes.map((note) => (
-          <Link
-            key={note.slug}
-            href={`/notes/${note.topic}/${note.slug}`}
-            className="group block p-6 rounded-2xl border border-border hover:border-primary/50 bg-card hover:bg-muted/20 transition-all duration-300"
-          >
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <h2 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors">
-                {note.title}
-              </h2>
-              <span className="shrink-0 px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-semibold">
-                {note.topicName || note.topic}
-              </span>
-            </div>
-
-            <p className="text-muted-foreground mb-4 line-clamp-2">
-              {note.description}
-            </p>
-
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              {note.date && (
-                <time>{dayjs(note.date).format("MMM D, YYYY")}</time>
-              )}
-              {note.readingTime && (
-                <span className="flex items-center gap-1.5">
-                  <span className="w-1 h-1 rounded-full bg-muted-foreground/50"></span>
-                  <Clock className="w-3.5 h-3.5" /> {note.readingTime} min read
-                </span>
-              )}
-            </div>
-          </Link>
-        ))}
-      </div>
+      <NotesList
+        notes={notes}
+        showTopicFilter={true}
+        showThumbnails={settings.showNoteThumbnails}
+      />
     </div>
   );
 }

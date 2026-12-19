@@ -11,7 +11,7 @@ import {
   getProjects,
   getSettings,
 } from "@/lib/keystatic-data";
-import { SITE_CONFIG } from "@/config/constants";
+import { SITE_CONFIG, SITE_ICONS } from "@/config/constants";
 import { ComingSoon } from "@/components/coming-soon";
 import { DeferredWidgets } from "@/components/deferred-widgets";
 
@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_CONFIG.name }],
   creator: SITE_CONFIG.name,
   applicationName: SITE_CONFIG.name,
+  icons: SITE_ICONS,
   robots: {
     index: true,
     follow: true,
@@ -60,22 +61,12 @@ export const metadata: Metadata = {
     title: `${SITE_CONFIG.name} | Software Engineer & Frontend Developer`,
     description: SITE_CONFIG.description,
     siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: `${SITE_CONFIG.url}/api/og`,
-        width: 1200,
-        height: 630,
-        type: "image/png",
-        alt: `${SITE_CONFIG.name} | Software Engineer & Frontend Developer`,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_CONFIG.name} | Software Engineer & Frontend Developer`,
     description: SITE_CONFIG.description,
     creator: SITE_CONFIG.twitterHandle,
-    images: [`${SITE_CONFIG.url}/api/og`],
   },
 };
 

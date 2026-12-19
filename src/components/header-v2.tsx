@@ -131,13 +131,17 @@ export function Header({
     return null;
   }
 
+  const isNotesRoute = pathname?.startsWith("/notes");
+
   return (
     <header
-      className={`fixed top-0 w-full z-50 transition-all duration-300 print:hidden ${
+      className={cn(
+        "fixed top-0 w-full z-50 transition-all duration-300 print:hidden",
+        isNotesRoute && "hidden md:block",
         isScrolled || showAvailableBanner
           ? "bg-background/80 backdrop-blur-md border-b border-border shadow-sm"
-          : "bg-transparent"
-      }`}
+          : "bg-transparent",
+      )}
     >
       {showAvailableBanner && (
         <div className="w-full bg-primary/10 border-b border-primary/20 text-foreground py-2 px-4 text-center text-sm font-medium flex items-center justify-center gap-2">
@@ -174,6 +178,7 @@ export function Header({
                 <Link
                   key={link.title}
                   href={link.href}
+                  prefetch={false}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   className={`relative px-3 py-2 text-sm font-medium transition-colors hover:text-primary ${
                     isActive ? "text-primary" : "text-muted-foreground"

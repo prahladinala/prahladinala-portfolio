@@ -70,6 +70,7 @@ export function TermsList({ terms }: TermsListProps) {
             <div className="shrink-0">
               <Link
                 href={`/terms-and-conditions/${generalTerm.slug}`}
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all shadow-sm hover:gap-3"
               >
                 Read Master Terms
@@ -123,6 +124,7 @@ export function TermsList({ terms }: TermsListProps) {
           <Link
             key={item.slug}
             href={`/terms-and-conditions/${item.slug}`}
+            prefetch={false}
             className="group relative flex flex-col justify-between p-6 rounded-2xl border border-border bg-card hover:bg-muted/30 hover:border-primary/40 transition-all duration-200 shadow-xs hover:-translate-y-0.5"
           >
             <div>

@@ -162,3 +162,67 @@ export function NoteThumbnail({
     </div>
   );
 }
+
+/**
+ * Compact square cover artwork for mobile feed cards, matching the
+ * deterministic gradient theme and topic icon of NoteThumbnail without
+ * duplicating the title text inside a small thumbnail.
+ */
+export function NoteMiniCover({
+  title,
+  topicName,
+  className,
+}: {
+  title: string;
+  topicName: string;
+  className?: string;
+}) {
+  const theme = getNoteThumbnailTheme(title || topicName);
+  const iconKey = getNoteThumbnailIconKey(`${title} ${topicName}`);
+  const patternId = `note-mini-${hashThumbnailSeed(title || topicName)}`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "relative w-[76px] h-[76px] rounded-xl overflow-hidden select-none bg-gradient-to-br flex items-center justify-center border border-white/10 shadow-xs",
+        theme.from,
+        theme.via,
+        theme.to,
+        className,
+      )}
+    >
+      <svg
+        className="absolute inset-0 w-full h-full opacity-15 pointer-events-none text-white"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <pattern
+            id={patternId}
+            width="14"
+            height="14"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="2" cy="2" r="1" fill="currentColor" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+      <div
+        className="absolute -top-6 -right-6 w-20 h-20 rounded-full pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(circle, ${theme.orbRgba} 0%, transparent 70%)`,
+        }}
+      />
+      <div
+        className={cn(
+          "relative z-10 w-10 h-10 rounded-xl flex items-center justify-center border shadow-xs",
+          theme.badge,
+          theme.accent,
+        )}
+      >
+        <ThumbnailLucideIcon iconKey={iconKey} className="w-5 h-5" />
+      </div>
+    </div>
+  );
+}

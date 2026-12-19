@@ -81,7 +81,7 @@ export function ProjectCard({
     <article className="group flex flex-col h-full bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/50 hover:shadow-md transition-all duration-300 hover:-translate-y-1 shadow-xs">
       {/* Visual Preview Trigger */}
       {primaryHref ? (
-        <Link href={primaryHref} className={previewClassName}>
+        <Link href={primaryHref} prefetch={false} className={previewClassName}>
           {previewContent}
         </Link>
       ) : (
@@ -108,6 +108,7 @@ export function ProjectCard({
           {primaryHref ? (
             <Link
               href={primaryHref}
+              prefetch={false}
               className="hover:underline underline-offset-4 decoration-primary/50 focus-visible:outline-none focus-visible:text-primary"
             >
               {project.title}
@@ -150,6 +151,7 @@ export function ProjectCard({
         <div className="pt-3.5 mt-auto border-t border-border/60 flex items-center justify-between gap-2">
           <Link
             href={`/projects/${project.id}`}
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary transition-colors"
           >
             Case Study

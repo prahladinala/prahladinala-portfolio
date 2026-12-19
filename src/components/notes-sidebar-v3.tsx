@@ -76,7 +76,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
     <aside
       aria-label="Notes navigation"
       className={cn(
-        "shrink-0 transition-all duration-300 md:border-r border-border mb-4 md:mb-0 print:hidden relative",
+        "hidden md:block shrink-0 transition-all duration-300 md:border-r border-border mb-4 md:mb-0 print:hidden relative",
         isCollapsed
           ? "w-full md:w-12 pr-0 md:pr-2"
           : "w-full md:w-64 lg:w-72 pr-0 md:pr-6",
@@ -128,6 +128,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
         <div className="w-[calc(100vw-2rem)] md:w-[232px] lg:w-[264px] pt-3 md:pt-0">
           <Link
             href="/notes"
+            prefetch={false}
             className="hidden md:flex items-center gap-3 mb-6 group"
           >
             <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shadow-2xs">
@@ -146,6 +147,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
           <div className="space-y-1">
             <Link
               href="/notes"
+              prefetch={false}
               className={cn(
                 "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname === "/notes"
@@ -159,6 +161,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
 
             <Link
               href="/notes/bookmarks"
+              prefetch={false}
               className={cn(
                 "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname === "/notes/bookmarks"
@@ -177,6 +180,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
 
             <Link
               href="/notes/stats"
+              prefetch={false}
               className={cn(
                 "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname === "/notes/stats"
@@ -190,6 +194,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
 
             <Link
               href="/notes/tags"
+              prefetch={false}
               className={cn(
                 "font-medium text-sm flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all",
                 pathname?.startsWith("/notes/tags")
@@ -238,6 +243,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
                     <div key={topicSlug} className="flex flex-col gap-1">
                       <Link
                         href={`/notes/${topicSlug}`}
+                        prefetch={false}
                         className={cn(
                           "font-semibold text-sm flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-all",
                           isTopicActive
@@ -272,6 +278,7 @@ export function NotesSidebar({ topics }: SidebarProps) {
                               <li key={note.slug}>
                                 <Link
                                   href={notePath}
+                                  prefetch={false}
                                   className={cn(
                                     "text-xs sm:text-sm flex items-center justify-between px-2.5 py-1.5 rounded-md transition-all group",
                                     isNoteActive

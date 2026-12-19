@@ -1,8 +1,17 @@
 export const SITE_CONFIG = {
   name: "Prahlad Inala",
   url: "https://www.prahladinala.in",
-  description: "Modern portfolio for Prahlad, specializing in React, Next.js, and Guidewire.",
-  keywords: ["Software Engineer", "Frontend Developer", "Guidewire Jutro", "React", "Next.js", "TypeScript", "Prahlad"],
+  description:
+    "Modern portfolio for Prahlad, specializing in React, Next.js, and Guidewire.",
+  keywords: [
+    "Software Engineer",
+    "Frontend Developer",
+    "Guidewire Jutro",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Prahlad",
+  ],
   twitterHandle: "@prahladinala",
   links: {
     github: "https://github.com/Prahlad",
@@ -30,17 +39,80 @@ export const STORAGE_KEYS = {
   readingStreaks: "prahlad-reading-streaks",
   packageManagerPreference: "prahlad-pm-pref",
   tutorialChecklists: "prahlad-tutorial-checklists",
+  notesPwaInstalled: "prahlad-notes-pwa-installed",
+};
+
+export const SITE_ICONS = {
+  icon: [
+    { url: "/favicon.ico", sizes: "any" },
+    { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+  ],
+  shortcut: "/favicon.ico",
+  apple: [
+    {
+      url: "/icons/apple-touch-icon.png",
+      sizes: "180x180",
+      type: "image/png",
+    },
+  ],
 };
 
 export const AI_QUICK_ACTIONS = [
-  "View Resume", 
-  "Tech Stack", 
-  "Recent Projects"
+  "View Resume",
+  "Tech Stack",
+  "Recent Projects",
 ];
 
 export const MEMORY_GAME_EMOJIS = [
-  "⚛️", "🟩", "🦀", "🐍", "🔥", "🐳", "☁️", "🚀", "💻", "💾", "🔋", "🔌",
-  "📱", "⌚", "⌨️", "🖱️", "🎮", "💽", "💿", "📹", "📺", "📻", "🎙️", "🧭",
-  "⏱️", "⏰", "⏳", "💡", "🔦", "🧪", "🧬", "🔬", "🔭", "📡", "💉", "💊",
-  "🚪", "🛏️", "🛋️", "🚽", "🚿", "🛁", "🧴", "🧷", "🧹", "🧺", "🧻", "🧼", "🧽", "🧯"
+  "⚛️",
+  "🟩",
+  "🦀",
+  "🐍",
+  "🔥",
+  "🐳",
+  "☁️",
+  "🚀",
+  "💻",
+  "💾",
+  "🔋",
+  "🔌",
+  "📱",
+  "⌚",
+  "⌨️",
+  "🖱️",
+  "🎮",
+  "💽",
+  "💿",
+  "📹",
+  "📺",
+  "📻",
+  "🎙️",
+  "🧭",
+  "⏱️",
+  "⏰",
+  "⏳",
+  "💡",
+  "🔦",
+  "🧪",
+  "🧬",
+  "🔬",
+  "🔭",
+  "📡",
+  "💉",
+  "💊",
+  "🚪",
+  "🛏️",
+  "🛋️",
+  "🚽",
+  "🚿",
+  "🛁",
+  "🧴",
+  "🧷",
+  "🧹",
+  "🧺",
+  "🧻",
+  "🧼",
+  "🧽",
+  "🧯",
 ];

@@ -192,12 +192,29 @@
   .animate-blob-delayed {
     animation: blob-float-reverse 10s ease-in-out 1s infinite;
   }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Defer layout and paint work for below-the-fold homepage sections until needed */
 main > section:nth-of-type(n + 2) {
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
+}
+
+/* On mobile screens (< md) inside /notes, hide the marketing portfolio footer and prevent native overscroll bounce fighting custom pull-to-refresh */
+@media (max-width: 767px) {
+  body:has([data-notes-shell]) {
+    overscroll-behavior-y: contain;
+  }
+  body:has([data-notes-shell]) .portfolio-footer {
+    display: none;
+  }
 }
 
 @media print {

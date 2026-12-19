@@ -2,6 +2,7 @@
 import { STORAGE_KEYS } from "@/config/constants";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import {
   Download,
   Type,
@@ -19,8 +20,17 @@ import {
   Pause,
   Radio,
   Keyboard,
+  CloudDownload,
+  CloudOff,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useNotesPwa } from "@/components/notes/notes-pwa-provider";
+import {
+  isNotePathBookmarked,
+  toggleNotePathBookmark,
+} from "@/lib/notes-bookmarks";
+import { generateNoteA4Pdf } from "@/lib/notes-pdf";
+import { triggerHaptic } from "@/lib/notes-pwa";
 import { toast } from "@/components/ui/toast";
 import {
   Dialog,
@@ -41,7 +51,7 @@ type ReadingToolbarProps = {
 
 export function ReadingToolbar({
   targetId,
-  pdfTargetId = targetId,
+  pdfTargetId: _pdfTargetId = targetId,
   title = "document",
 }: ReadingToolbarProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -59,7 +69,9 @@ export function ReadingToolbar({
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [pdfPageImages, setPdfPageImages] = useState<string[]>([]);
+  const [pdfPageCount, setPdfPageCount] = useState<number>(1);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [generatedPdf, setGeneratedPdf] = useState<{
     save: (filename: string) => void;
   } | null>(null);
@@ -67,15 +79,16 @@ export function ReadingToolbar({
 
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const { offlinePaths, saveOffline, removeOffline } = useNotesPwa();
+  const [currentPath, setCurrentPath] = useState("");
+  const isSavedOffline = currentPath ? offlinePaths.has(currentPath) : false;
 
   useEffect(() => {
     const loadState = () => {
       try {
         const path = window.location.pathname;
-        const bookmarks = JSON.parse(
-          localStorage.getItem(STORAGE_KEYS.bookmarkedNotes) || "[]",
-        );
-        setIsBookmarked(bookmarks.includes(path));
+        setCurrentPath(path);
+        setIsBookmarked(isNotePathBookmarked(path));
 
         const completed = JSON.parse(
           localStorage.getItem(STORAGE_KEYS.completedNotes) || "[]",
@@ -134,36 +147,47 @@ export function ReadingToolbar({
     }
   };
 
-  const toggleBookmark = () => {
+  const toggleBookmark = async () => {
+    triggerHaptic(8);
     try {
-      const bookmarks = JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.bookmarkedNotes) || "[]",
-      );
       const path = window.location.pathname;
-      if (isBookmarked) {
-        const newBookmarks = bookmarks.filter((p: string) => p !== path);
-        localStorage.setItem(
-          STORAGE_KEYS.bookmarkedNotes,
-          JSON.stringify(newBookmarks),
-        );
-        setIsBookmarked(false);
+      const nowBookmarked = toggleNotePathBookmark(path);
+      setIsBookmarked(nowBookmarked);
+      if (!nowBookmarked) {
+        await removeOffline(path);
         toast.info("Removed from bookmarks");
       } else {
-        bookmarks.push(path);
-        localStorage.setItem(
-          STORAGE_KEYS.bookmarkedNotes,
-          JSON.stringify(bookmarks),
+        const cached = await saveOffline(path);
+        toast.success(
+          cached
+            ? "Saved & cached for offline reading"
+            : "Saved to your bookmarks",
+          { icon: "🔖" },
         );
-        setIsBookmarked(true);
-        toast.success("Saved to your bookmarks", { icon: "🔖" });
       }
-      window.dispatchEvent(new Event("prahlad-notes-updated"));
     } catch (e) {
       console.error(e);
     }
   };
 
+  const toggleOfflineSave = async () => {
+    if (!currentPath) return;
+    triggerHaptic(8);
+    if (isSavedOffline) {
+      await removeOffline(currentPath);
+      toast.info("Removed from offline cache");
+    } else {
+      const ok = await saveOffline(currentPath);
+      if (ok) {
+        toast.success("Available offline");
+      } else {
+        toast.error("Could not cache while offline");
+      }
+    }
+  };
+
   const toggleComplete = () => {
+    triggerHaptic(10);
     try {
       const completed = JSON.parse(
         localStorage.getItem(STORAGE_KEYS.completedNotes) || "[]",
@@ -193,131 +217,14 @@ export function ReadingToolbar({
   };
 
   const handleDownloadPDF = async () => {
-    const element = document.getElementById(pdfTargetId);
-    if (!element) return;
-
+    void _pdfTargetId;
     try {
       setIsGeneratingPdf(true);
-
-      const [htmlToImage, { jsPDF }] = await Promise.all([
-        import("html-to-image"),
-        import("jspdf"),
-      ]);
-
-      // Bulletproof theme detection
-      const isDark =
-        theme === "dark" ||
-        resolvedTheme === "dark" ||
-        document.documentElement.classList.contains("dark") ||
-        (theme === "system" &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const isFocus =
-        theme === "focus" ||
-        resolvedTheme === "focus" ||
-        document.documentElement.classList.contains("focus");
-
-      let pdfBgColor = "#ffffff"; // Default light
-      if (isDark)
-        pdfBgColor = "#0a0a0a"; // Dark mode background
-      else if (isFocus) pdfBgColor = "#f3ead3"; // Focus mode parchment
-
-      const dataUrl = await htmlToImage.toJpeg(element, {
-        quality: 0.98,
-        backgroundColor: pdfBgColor,
-        pixelRatio: 2,
-      });
-
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
-
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 15;
-      const bottomMargin = 25; // Extra padding at the bottom for the footer
-
-      const printWidth = pdfWidth - margin * 2;
-      const printHeight =
-        (element.offsetHeight * printWidth) / element.offsetWidth;
-      const pageImageCapacity = pageHeight - margin - bottomMargin;
-
-      let heightLeft = printHeight;
-      let position = margin;
-      let totalPages = 1;
-
-      // Helper to fill the entire PDF page with the theme's background color
-      const fillPageBackground = () => {
-        pdf.setFillColor(pdfBgColor);
-        pdf.rect(0, 0, pdfWidth, pageHeight, "F");
-      };
-
-      // Helper to mask top and bottom margins so the image doesn't bleed into them
-      const maskMargins = () => {
-        pdf.setFillColor(pdfBgColor);
-        pdf.rect(0, 0, pdfWidth, margin, "F"); // Mask top margin
-        pdf.rect(0, pageHeight - bottomMargin, pdfWidth, bottomMargin, "F"); // Mask bottom margin
-      };
-
-      fillPageBackground();
-      pdf.addImage(dataUrl, "JPEG", margin, position, printWidth, printHeight);
-      maskMargins();
-      heightLeft -= pageImageCapacity;
-
-      while (heightLeft > 0) {
-        // Shift image up by the exact capacity of one page to prevent skipping pixels
-        position = position - pageImageCapacity;
-        pdf.addPage();
-        totalPages++;
-        fillPageBackground();
-        pdf.addImage(
-          dataUrl,
-          "JPEG",
-          margin,
-          position,
-          printWidth,
-          printHeight,
-        );
-        maskMargins();
-        heightLeft -= pageImageCapacity;
-      }
-
-      // Add Footer & Page Numbers to every page
-      for (let i = 1; i <= totalPages; i++) {
-        pdf.setPage(i);
-
-        // Set text color based on theme
-        if (isDark) {
-          pdf.setTextColor(150, 150, 150);
-        } else if (isFocus) {
-          pdf.setTextColor(150, 140, 130);
-        } else {
-          pdf.setTextColor(150, 150, 150);
-        }
-
-        pdf.setFontSize(9);
-
-        // Center attribution slightly higher to respect bottom margin
-        pdf.text(
-          "With love from prahladinala.in",
-          pdfWidth / 2,
-          pageHeight - 12,
-          { align: "center" },
-        );
-
-        // Right-aligned page numbers
-        pdf.text(
-          `Page ${i} of ${totalPages}`,
-          pdfWidth - margin,
-          pageHeight - 12,
-          { align: "right" },
-        );
-      }
-
-      const dataUri = pdf.output("datauristring");
-      setPdfPreviewUrl(dataUri);
-      setGeneratedPdf(pdf);
+      const result = await generateNoteA4Pdf();
+      setPdfBlob(result.blob);
+      setPdfPageCount(result.pageCount);
+      setPdfPageImages(result.pageImages);
+      setGeneratedPdf(result);
       setPdfModalOpen(true);
     } catch (error) {
       console.error("Failed to generate PDF:", error);
@@ -443,7 +350,131 @@ export function ReadingToolbar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-8 py-2 px-3 rounded-xl border border-border/70 bg-muted/30 print:hidden">
+      {/* Mobile Native Reader Control Strip */}
+      <div className="flex md:hidden items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-1 mb-5 print:hidden">
+        {speechSynthesisAvailable && (
+          <button
+            type="button"
+            onClick={toggleAudio}
+            aria-label={isPlaying ? "Stop Audio" : "Listen to Note"}
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isPlaying
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-foreground border-border"
+            }`}
+          >
+            {isPlaying ? (
+              <VolumeX className="w-3.5 h-3.5" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5 text-primary" />
+            )}
+            <span>{isPlaying ? "Stop" : "Listen"}</span>
+          </button>
+        )}
+
+        <div className="inline-flex items-center h-9 rounded-full border border-border bg-card px-1 shrink-0">
+          <button
+            type="button"
+            onClick={handleDecreaseFont}
+            aria-label="Decrease Font Size"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+          <span className="px-1.5 text-[11px] font-bold text-foreground select-none">
+            Aa
+          </span>
+          <button
+            type="button"
+            onClick={handleIncreaseFont}
+            aria-label="Increase Font Size"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {mounted && (
+          <button
+            type="button"
+            onClick={() => {
+              if (theme === "focus" || resolvedTheme === "focus") {
+                const prev =
+                  localStorage.getItem("prahlad-last-theme") || "system";
+                setTheme(prev === "focus" ? "system" : prev);
+              } else {
+                localStorage.setItem("prahlad-last-theme", theme || "system");
+                setTheme("focus");
+              }
+            }}
+            aria-label="Toggle Zen / Focus Mode"
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              theme === "focus" || resolvedTheme === "focus"
+                ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                : "bg-card text-muted-foreground border-border"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Focus</span>
+          </button>
+        )}
+
+        {mounted && (
+          <button
+            type="button"
+            onClick={toggleComplete}
+            aria-label={isCompleted ? "Completed" : "Mark note as complete"}
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isCompleted
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                : "bg-card text-muted-foreground border-border"
+            }`}
+          >
+            <CheckCircle
+              className={`w-3.5 h-3.5 ${isCompleted ? "fill-emerald-500/20" : ""}`}
+            />
+            <span>{isCompleted ? "Completed" : "Mark Done"}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={toggleOfflineSave}
+          aria-label={
+            isSavedOffline ? "Remove offline copy" : "Save for offline reading"
+          }
+          className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            isSavedOffline
+              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+              : "bg-card text-muted-foreground border-border"
+          }`}
+        >
+          {isSavedOffline ? (
+            <CloudOff className="w-3.5 h-3.5" />
+          ) : (
+            <CloudDownload className="w-3.5 h-3.5 text-primary" />
+          )}
+          <span>{isSavedOffline ? "Offline Ready" : "Save Offline"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleDownloadPDF}
+          disabled={isGeneratingPdf}
+          aria-label="Download Note as PDF"
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+        >
+          {isGeneratingPdf ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+          ) : (
+            <Download className="w-3.5 h-3.5" />
+          )}
+          <span>PDF</span>
+        </button>
+      </div>
+
+      {/* Desktop Reading Toolbar */}
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-2 mb-8 py-2 px-3 rounded-xl border border-border/70 bg-muted/30 print:hidden">
         {/* Left Group: Reading Experience Controls */}
         <div className="flex flex-wrap items-center gap-1">
           {mounted && (
@@ -578,6 +609,32 @@ export function ReadingToolbar({
 
           <button
             type="button"
+            onClick={toggleOfflineSave}
+            aria-label={
+              isSavedOffline
+                ? "Remove offline copy"
+                : "Save for offline reading"
+            }
+            className={`p-1.5 rounded-lg transition-colors flex items-center justify-center cursor-pointer ${
+              isSavedOffline
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                : "hover:bg-background hover:text-primary text-muted-foreground"
+            }`}
+            title={
+              isSavedOffline
+                ? "Saved Offline (Tap to remove)"
+                : "Save for Offline Reading"
+            }
+          >
+            {isSavedOffline ? (
+              <CloudOff className="w-4 h-4" />
+            ) : (
+              <CloudDownload className="w-4 h-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={handleDownloadPDF}
             disabled={isGeneratingPdf}
             aria-label="Download Note as PDF"
@@ -626,29 +683,45 @@ export function ReadingToolbar({
         </DialogContent>
       </Dialog>
       <Dialog open={pdfModalOpen} onOpenChange={setPdfModalOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] h-[90vh] flex flex-col p-4 sm:p-6">
-          <DialogHeader className="mb-2">
-            <DialogTitle>PDF Preview</DialogTitle>
+        <DialogContent className="sm:max-w-3xl w-[95vw] h-[86dvh] md:h-[90vh] flex flex-col p-4 sm:p-6">
+          <DialogHeader className="mb-1 sm:mb-2 shrink-0">
+            <div className="flex items-center justify-between gap-2 pr-8">
+              <DialogTitle>PDF Preview</DialogTitle>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary tabular-nums">
+                {pdfPageCount} {pdfPageCount === 1 ? "page" : "pages"} · A4
+              </span>
+            </div>
             <DialogDescription>
-              Preview your document before downloading.
+              A4 print-ready preview with embedded diagrams and formatting.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex-1 w-full rounded-md border border-border overflow-hidden bg-muted/20 relative">
-            {pdfPreviewUrl ? (
-              <iframe
-                src={pdfPreviewUrl}
-                className="w-full h-full"
-                title="PDF Preview"
-              />
+          {/* Rendered A4 Page Previews (reliable across Mobile PWAs & Desktop) */}
+          <div className="flex-1 w-full rounded-xl border border-border overflow-y-auto bg-muted/30 p-3 sm:p-4 space-y-4">
+            {pdfPageImages.length > 0 ? (
+              pdfPageImages.map((imgSrc, idx) => (
+                <div
+                  key={idx}
+                  className="mx-auto max-w-[560px] rounded-lg overflow-hidden border border-border shadow-md bg-background"
+                >
+                  <Image
+                    src={imgSrc}
+                    alt={`${title} — A4 Page ${idx + 1}`}
+                    width={794}
+                    height={1123}
+                    unoptimized
+                    className="w-full h-auto block"
+                  />
+                </div>
+              ))
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+              <div className="h-full min-h-[200px] flex items-center justify-center">
+                <Loader2 className="w-7 h-7 animate-spin text-muted-foreground" />
               </div>
             )}
           </div>
 
-          <DialogFooter className="mt-4 flex flex-col sm:flex-row gap-2">
+          <DialogFooter className="mt-3 sm:mt-4 flex flex-col-reverse sm:flex-row gap-2 shrink-0">
             <Button
               variant="outline"
               className="w-full sm:w-auto"
@@ -656,13 +729,50 @@ export function ReadingToolbar({
             >
               Cancel
             </Button>
+            {pdfBlob && (
+              <Button
+                variant="outline"
+                className="w-full sm:hidden"
+                onClick={async () => {
+                  const filename = `${title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`;
+                  const pdfFile = new File([pdfBlob], filename, {
+                    type: "application/pdf",
+                  });
+                  try {
+                    if (
+                      typeof navigator !== "undefined" &&
+                      navigator.canShare?.({ files: [pdfFile] })
+                    ) {
+                      await navigator.share({
+                        files: [pdfFile],
+                        title,
+                      });
+                      setPdfModalOpen(false);
+                      return;
+                    }
+                  } catch (err) {
+                    if (err instanceof Error && err.name === "AbortError") {
+                      return;
+                    }
+                  }
+                  if (generatedPdf) {
+                    generatedPdf.save(filename);
+                    toast.success("PDF downloaded");
+                    setPdfModalOpen(false);
+                  }
+                }}
+              >
+                <Share2 className="w-4 h-4 mr-2" />
+                Share / Save to Files
+              </Button>
+            )}
             <Button
               className="w-full sm:w-auto"
               onClick={() => {
                 if (generatedPdf) {
-                  generatedPdf.save(
-                    `${title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`,
-                  );
+                  const filename = `${title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`;
+                  generatedPdf.save(filename);
+                  toast.success("PDF downloaded");
                   setPdfModalOpen(false);
                 }
               }}
@@ -676,7 +786,7 @@ export function ReadingToolbar({
 
       {/* Floating Smart TTS Player Bar */}
       {isPlaying && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[999] max-w-xl w-[92vw] sm:w-auto flex flex-col sm:flex-row items-center gap-3 p-3 px-4 bg-background/95 backdrop-blur-xl border border-border shadow-2xl rounded-2xl animate-in fade-in slide-in-from-bottom-5 duration-300 print:hidden">
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[999] max-w-xl w-[92vw] sm:w-auto flex flex-col sm:flex-row items-center gap-3 p-3 px-4 bg-background/95 backdrop-blur-xl border border-border shadow-2xl rounded-2xl animate-in fade-in slide-in-from-bottom-5 duration-300 print:hidden">
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary shrink-0">
               <Radio className="w-4 h-4 animate-pulse" />

@@ -7,8 +7,11 @@ import {
 } from "@/lib/mdx";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Clock, Folder } from "lucide-react";
 import { NotesList } from "@/components/notes-list";
+import { SeriesProgressCard } from "@/components/notes/series-progress-card";
+import { getNoteThumbnailTheme } from "@/lib/note-thumbnail-theme";
+import { cn } from "@/lib/utils";
 import { getSettings } from "@/lib/keystatic-data";
 import { SITE_CONFIG } from "@/config/constants";
 
@@ -104,6 +107,8 @@ export default async function TopicPage({
   const topicDescription =
     topicInfo?.description ||
     `All notes and documentation related to ${topicName}.`;
+  const totalMinutes = notes.reduce((sum, n) => sum + (n.readingTime || 0), 0);
+  const topicTheme = getNoteThumbnailTheme(topicName);
 
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -173,7 +178,7 @@ export default async function TopicPage({
 
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center text-sm font-medium text-muted-foreground mb-6"
+        className="hidden md:flex items-center text-sm font-medium text-muted-foreground mb-6"
       >
         <Link href="/notes" className="hover:text-primary transition-colors">
           Notes
@@ -182,22 +187,51 @@ export default async function TopicPage({
         <span className="text-foreground font-semibold">{topicName}</span>
       </nav>
 
-      <header className="mb-8 pb-6 border-b border-border/60">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-2">
+      <header className="mb-4 md:mb-6 pb-4 md:pb-6 md:border-b border-border/60">
+        <div className="hidden md:flex flex-wrap items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-2">
           <span>Topic Collection</span>
           <span className="text-border">•</span>
           <span className="text-muted-foreground font-medium normal-case">
             {notes.length} {notes.length === 1 ? "guide" : "guides"} ·{" "}
-            {notes.reduce((sum, n) => sum + (n.readingTime || 0), 0)} min total
+            {totalMinutes} min total
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3">
-          {topicName}
-        </h1>
-        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-          {topicDescription}
-        </p>
+
+        <div className="flex items-start gap-3 md:block">
+          <div
+            className={cn(
+              "md:hidden w-11 h-11 rounded-2xl bg-gradient-to-br flex items-center justify-center shrink-0 border border-white/10 shadow-xs mt-0.5",
+              topicTheme.from,
+              topicTheme.to,
+            )}
+          >
+            <Folder className="w-5 h-5 text-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight mb-1 md:mb-3">
+              {topicName}
+            </h1>
+            <p className="text-xs sm:text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl line-clamp-2 md:line-clamp-none">
+              {topicDescription}
+            </p>
+            <div className="md:hidden inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground mt-1.5 tabular-nums">
+              <span>
+                {notes.length} {notes.length === 1 ? "guide" : "guides"}
+              </span>
+              <span>•</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {totalMinutes} min
+              </span>
+            </div>
+          </div>
+        </div>
       </header>
+
+      <SeriesProgressCard
+        topicSlug={topic}
+        notes={notes.map((n) => ({ slug: n.slug, title: n.title }))}
+      />
 
       <NotesList notes={notes} showThumbnails={settings.showNoteThumbnails} />
     </div>

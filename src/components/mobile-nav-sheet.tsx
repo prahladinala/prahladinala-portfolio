@@ -51,6 +51,7 @@ export default function MobileNavSheet({
               <Link
                 key={link.title}
                 href={link.href}
+                prefetch={false}
                 onClick={(e) => onLinkClick(e, link.href)}
                 className={`text-lg font-medium transition-colors hover:text-primary ${
                   isActive ? "text-primary" : "text-muted-foreground"

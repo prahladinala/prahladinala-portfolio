@@ -14,7 +14,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-import { SITE_CONFIG } from "@/config/constants";
+import { SITE_CONFIG, SITE_ICONS } from "@/config/constants";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   description: "Printable professional resume of Prahlad Inala.",
   alternates: { canonical: "/resume" },
   applicationName: "Prahlad Inala",
+  icons: SITE_ICONS,
   openGraph: {
     siteName: "Prahlad Inala",
   },
@@ -38,29 +39,35 @@ export default function ResumeRootLayout({
       suppressHydrationWarning
       className={`${inter.variable} h-full antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-full font-sans bg-background">
+      <body
+        suppressHydrationWarning
+        className="min-h-full font-sans bg-background"
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           themes={["light", "dark", "focus"]}
           enableSystem
-                  >
+        >
           {/* Extremely Simple NavBar specifically for Resume */}
           <div className="container mx-auto px-4 py-4 flex justify-between items-center print:hidden border-b border-border mb-8 max-w-[850px]">
             <Link
               href="/"
-              className={cn(buttonVariants({ variant: "ghost" }), "gap-2 rounded-full")}
+              className={cn(
+                buttonVariants({ variant: "ghost" }),
+                "gap-2 rounded-full",
+              )}
             >
               <ArrowLeft className="w-4 h-4" />
               Back
             </Link>
-            
+
             <div className="flex items-center gap-2">
               <PrintButton />
               <ThemeToggle />
             </div>
           </div>
-          
+
           <main>{children}</main>
         </ThemeProvider>
       </body>

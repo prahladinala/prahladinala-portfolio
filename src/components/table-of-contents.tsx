@@ -115,7 +115,7 @@ export function MobileNoteOutline() {
   const h2Count = items.filter((i) => i.level === 2).length;
 
   return (
-    <div className="xl:hidden mb-8 rounded-xl border border-border bg-muted/25 overflow-hidden print:hidden">
+    <div className="xl:hidden mb-5 md:mb-8 rounded-2xl md:rounded-xl border border-border bg-muted/25 overflow-hidden print:hidden">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

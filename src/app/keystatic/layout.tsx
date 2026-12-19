@@ -3,12 +3,13 @@ import "../globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header-v2";
 
-import { SITE_CONFIG } from "@/config/constants";
+import { SITE_CONFIG, SITE_ICONS } from "@/config/constants";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: "Keystatic CMS | Admin",
+  icons: SITE_ICONS,
   robots: {
     index: false,
     follow: false,
@@ -26,12 +27,19 @@ export default function KeystaticLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} h-full antialiased scroll-smooth`}>
-      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} h-full antialiased scroll-smooth`}
+    >
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col font-sans"
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          themes={['light', 'dark', 'focus', 'system']}
+          themes={["light", "dark", "focus", "system"]}
           enableSystem
           disableTransitionOnChange
         >

@@ -68,6 +68,7 @@ export function FeaturedProject({ project }: { project: Project }) {
           <div className="flex flex-wrap gap-3 mt-auto">
             <Link
               href={`/projects/${project.id}`}
+              prefetch={false}
               className={cn(buttonVariants(), "rounded-full shadow-sm")}
             >
               View Case Study <ArrowUpRight className="ml-2 w-4 h-4" />
@@ -106,6 +107,7 @@ export function FeaturedProject({ project }: { project: Project }) {
         <div className="flex-1 w-full lg:w-1/2 p-5 sm:p-8 pt-0 lg:pt-8 flex items-center justify-center">
           <Link
             href={`/projects/${project.id}`}
+            prefetch={false}
             aria-label={`Explore ${project.title} case study`}
             className="relative w-full aspect-video rounded-2xl overflow-hidden border border-border/60 shadow-xl group-hover:scale-[1.015] transition-transform duration-500 bg-muted flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >

@@ -14,7 +14,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
   };
 
   return (
-    <footer className="w-full border-t border-border/40 bg-background pt-16 pb-8 mt-auto print:hidden">
+    <footer className="portfolio-footer w-full border-t border-border/40 bg-background pt-16 pb-8 mt-auto print:hidden">
       <div className="container mx-auto px-4 md:px-6 max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
           <div className="md:col-span-2 space-y-4">
@@ -28,13 +28,18 @@ export function Footer({ socials }: { socials?: Socials | null }) {
             <h4 className="font-semibold text-foreground">Quick Links</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href="/" className="hover:text-primary transition-colors">
+                <Link
+                  href="/"
+                  prefetch={false}
+                  className="hover:text-primary transition-colors"
+                >
                   Home
                 </Link>
               </li>
               <li>
                 <Link
                   href="/#about"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   About
@@ -43,6 +48,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/#experience"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Experience
@@ -51,6 +57,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/#projects"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Projects
@@ -59,6 +66,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/#skills"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Skills
@@ -67,6 +75,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/notes"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Notes
@@ -75,6 +84,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/privacy-policy"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Privacy Policy
@@ -83,6 +93,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
               <li>
                 <Link
                   href="/terms-and-conditions"
+                  prefetch={false}
                   className="hover:text-primary transition-colors"
                 >
                   Terms & Conditions
@@ -94,7 +105,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
             <h4 className="font-semibold text-foreground">Connect</h4>
             <div className="flex gap-4 text-muted-foreground">
               {safeSocials.github && (
-                <Link
+                <a
                   href={safeSocials.github}
                   className="hover:text-primary transition-colors"
                   target="_blank"
@@ -102,10 +113,10 @@ export function Footer({ socials }: { socials?: Socials | null }) {
                 >
                   <Github className="w-5 h-5" />
                   <span className="sr-only">GitHub</span>
-                </Link>
+                </a>
               )}
               {safeSocials.linkedin && (
-                <Link
+                <a
                   href={safeSocials.linkedin}
                   className="hover:text-primary transition-colors"
                   target="_blank"
@@ -113,10 +124,10 @@ export function Footer({ socials }: { socials?: Socials | null }) {
                 >
                   <Linkedin className="w-5 h-5" />
                   <span className="sr-only">LinkedIn</span>
-                </Link>
+                </a>
               )}
               {safeSocials.twitter && (
-                <Link
+                <a
                   href={safeSocials.twitter}
                   className="hover:text-primary transition-colors"
                   target="_blank"
@@ -124,10 +135,10 @@ export function Footer({ socials }: { socials?: Socials | null }) {
                 >
                   <Twitter className="w-5 h-5" />
                   <span className="sr-only">Twitter</span>
-                </Link>
+                </a>
               )}
               {safeSocials.medium && (
-                <Link
+                <a
                   href={safeSocials.medium}
                   className="hover:text-primary transition-colors"
                   target="_blank"
@@ -135,16 +146,16 @@ export function Footer({ socials }: { socials?: Socials | null }) {
                 >
                   <Medium className="w-5 h-5" />
                   <span className="sr-only">Medium</span>
-                </Link>
+                </a>
               )}
               {safeSocials.email && (
-                <Link
+                <a
                   href={`mailto:${safeSocials.email}`}
                   className="hover:text-primary transition-colors"
                 >
                   <Mail className="w-5 h-5" />
                   <span className="sr-only">Email</span>
-                </Link>
+                </a>
               )}
             </div>
           </div>
@@ -157,6 +168,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
           <div className="flex items-center gap-3">
             <Link
               href="/privacy-policy"
+              prefetch={false}
               className="hover:text-primary transition-colors"
             >
               Privacy Policy
@@ -164,6 +176,7 @@ export function Footer({ socials }: { socials?: Socials | null }) {
             <span className="opacity-40">•</span>
             <Link
               href="/terms-and-conditions"
+              prefetch={false}
               className="hover:text-primary transition-colors"
             >
               Terms & Conditions

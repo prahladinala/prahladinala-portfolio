@@ -115,8 +115,10 @@ export function DeferredWidgets({
         {enableAiAssistant && (
           <div
             className={cn(
-              "fixed bottom-6 z-40 w-14 h-14",
-              isNotes ? "left-6" : "right-6",
+              "hidden md:block fixed z-40 w-14 h-14",
+              isNotes
+                ? "bottom-20 md:bottom-6 left-4 md:left-6"
+                : "bottom-6 right-6",
             )}
           >
             <button
@@ -147,11 +149,13 @@ export function DeferredWidgets({
       />
       <TerminalWidget defaultOpen={openTarget === "terminal"} />
       {enableAiAssistant && (
-        <AIAssistant
-          experiences={experiences}
-          projects={projects}
-          defaultOpen={openTarget === "ai"}
-        />
+        <div className="hidden md:block">
+          <AIAssistant
+            experiences={experiences}
+            projects={projects}
+            defaultOpen={openTarget === "ai"}
+          />
+        </div>
       )}
       <Toaster />
     </div>
