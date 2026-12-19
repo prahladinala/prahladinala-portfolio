@@ -1,0 +1,272 @@
+---
+title: 'Part 6: Does ChatGPT Know or Does It Guess?'
+draft: false
+description: 'Part 6: Does ChatGPT Know or Does It Guess?'
+date: 2026-12-19
+updatedAt: 2026-12-19
+topic: artificial-intelligence
+difficulty: auto
+tags:
+  - Artificial Intelligence
+  - ChatGPT
+  - Large Language Models
+  - Generative AI
+  - AI Fundamentals
+  - Google Search
+---
+## Introduction
+
+Why does ChatGPT give us direct answers while Google shows us a list of websites? Does ChatGPT actually know the answer, or is it predicting what comes next?
+
+To understand this, we need to look at how search engines work, how LLMs generate text, and how they use patterns learned during training.
+
+---
+
+## 1. ChatGPT vs. Google Search
+
+Is ChatGPT just a better version of Google Search?
+
+We often use ChatGPT because it gives us a direct answer instead of asking us to visit several web pages.
+
+However, there is an important difference when information is missing:
+
+* **ChatGPT:** Generates an answer based on patterns it has learned. If it lacks reliable information, it may still produce an answer that sounds plausible.
+* **Google Search:** Searches its index and returns matching pages. If it cannot find a match, it may return few or no useful results.
+
+**Core difference:**
+
+* Search engines primarily **retrieve** existing information.
+* LLMs primarily **generate** a response based on learned patterns.
+
+### When We Search on Google
+
+1. We enter a search query.
+2. Google searches its index.
+3. It ranks relevant documents.
+4. It returns a list of results.
+
+> **What is an index?**\
+> An index is like the table of contents of a book. Instead of reading every page to find a topic, we look it up in the index. A search engine index is an organized reference of webpages.
+
+### When We Prompt ChatGPT
+
+1. We enter a prompt.
+2. The model uses patterns learned during training.
+3. It generates a response based on the prompt and the context available to it.
+4. It predicts and produces text one token at a time.
+
+![](/images/notes/part-6-does-chat-gpt-know-or-does-it-guess/Gemini_Generated_Image_4d3a739a7758ab44%20\(1\).png)
+
+
+
+---
+
+## 2. How Search Engines Find Information
+
+### Google Indexing
+
+Search engines discover webpages, analyze their content and store information about them in an index.
+
+When we search, the search engine uses this index to find and rank relevant pages rather than starting from scratch across the entire internet for every query.
+
+### Crawlers / Spiders
+
+Search engines use automated programs called **crawlers** or **spiders** to discover webpages and revisit pages so that their indexes can be updated.
+
+A simplified search-engine workflow looks like this:
+
+```text
+        [ Internet / Webpages ]
+                  |
+                  v
+        [ Crawlers / Spiders ]
+                  |
+                  v
+             [ Index ]
+                  |
+          Search Query
+                  |
+                  v
+       [ Ranked Search Results ]
+```
+
+### Does a Crawler Rank Everything?
+
+No. Crawling and ranking are different activities. Search engines use many signals and systems to decide which results are most relevant.
+
+Examples of SEO-related factors and signals include:
+
+* Content relevance and quality
+* Page experience and loading performance
+* Keywords and search intent
+* Links from other websites (backlinks)
+* Page and site reputation
+* Metadata
+* Content freshness, where relevant
+* Other search-engine-specific systems
+
+> **Note:** Search-engine ranking systems are complex and change over time. A list of SEO practices is not a complete description of Google's ranking algorithm.
+
+
+
+![](/images/notes/part-6-does-chat-gpt-know-or-does-it-guess/Gemini_Generated_Image_8cdb44f0a2d87bb7%20\(1\).png)
+
+
+
+---
+
+## 3. Search Engines vs. LLMs: Strengths and Limitations
+
+### Search Engines
+
+**Limitations:**
+
+* Results can be outdated or irrelevant.
+* A highly ranked result is not automatically correct.
+* Important information may be buried below less useful results.
+
+**Strengths:**
+
+* We can visit the original website.
+* We can compare multiple sources.
+* We can check who published the information and when it was published.
+
+### Large Language Models
+
+**Limitations:**
+
+* A generated answer may not show its sources unless source retrieval or citations are provided.
+* A response can sound convincing even when it is incorrect.
+* The model's learned knowledge may not include recent events.
+
+**Strengths:**
+
+* They can combine learned language patterns to produce a direct, readable response.
+* They can explain, summarize, transform and generate content.
+* They can help us work with information rather than only returning a list of pages.
+
+---
+
+## 4. How LLMs Generate Responses
+
+LLMs generate text by predicting what token is likely to come next, given the tokens that came before it and the context available.
+
+A **token** can be a word, part of a word, punctuation mark or another unit of text. It is not always exactly one word.
+
+### Simple Example: Next-Token Prediction
+
+Prompt:
+
+```text
+The sun rises in the ...
+```
+
+A model may assign a high probability to the token or tokens that complete the sentence with:
+
+```text
+east
+```
+
+Another example:
+
+```text
+Roses are ...
+```
+
+Possible continuations might include:
+
+* red
+* beautiful
+* flowers
+
+The model uses patterns learned during training and the current context to generate a continuation.
+
+### Step-by-Step Generation Example
+
+A simplified illustration:
+
+```text
+Roses
+  ↓
+Roses are
+  ↓
+Roses are red
+  ↓
+Roses are red, violets
+  ↓
+Roses are red, violets are
+  ↓
+Roses are red, violets are blue
+```
+
+A different generation could take another path:
+
+```text
+Roses are beautiful
+```
+
+The exact output depends on the model, context and generation settings.
+
+![](/images/notes/part-6-does-chat-gpt-know-or-does-it-guess/Gemini_Generated_Image_dc488ed75e42eef4%20\(1\).png)
+
+### Probability in Token Selection
+
+The model calculates scores for possible next tokens and converts them into probabilities as part of generation.
+
+For a simple illustration:
+
+**Prompt:** "The capital of India is ..."
+
+| Possible continuation | Illustrative probability |
+| --------------------- | ------------------------ |
+| Delhi                 | 90%                      |
+| Punjab                | 1%                       |
+| Lucknow               | 0.4%                     |
+
+These numbers are only an illustrative example, not measured probabilities from a real model.
+
+The model does not simply look up a fixed answer. It uses learned patterns and context to generate a likely continuation.
+
+Modern LLMs learn complex patterns involving:
+
+* Grammar and language
+* Facts and stories
+* Programming and mathematics
+* Relationships between concepts
+* Context and reasoning-like patterns
+
+![](/images/notes/part-6-does-chat-gpt-know-or-does-it-guess/Gemini_Generated_Image_66c895c512655ee0%20\(1\).png)
+
+---
+
+## 5. What Knowledge Does an LLM Contain?
+
+A trained neural network contains a very large collection of numerical values called **parameters** or **weights**.
+
+During training:
+
+1. The model processes training examples.
+2. It makes predictions.
+3. Its predictions are compared with the training objective.
+4. The parameters are adjusted to improve future predictions.
+5. This process is repeated many times.
+
+The resulting parameters encode patterns learned from training data. They are not a conventional database of webpages or facts that the model can browse like a search engine.
+
+When the model receives a prompt, it uses those learned patterns and the current context to generate a response.
+
+![](/images/notes/part-6-does-chat-gpt-know-or-does-it-guess/Gemini_Generated_Image_9daad5fdf96d47a7%20\(1\).png)
+
+---
+
+## Key Takeaways
+
+* Search engines primarily retrieve and rank existing webpages.
+* LLMs generate responses using patterns learned during training and the context provided.
+* LLMs generate text token by token.
+* A fluent answer is not automatically a factually correct answer.
+* A model's parameters encode learned patterns; they are not simply a searchable collection of source documents.
+
+## Further Reading
+
+* [Base LLM vs. Instruction-Tuned LLM – Toloka](https://toloka.ai/blog/base-llm-vs-instruction-tuned-llm)
