@@ -13,8 +13,11 @@ import { NotesActionButtons } from "@/components/notes/notes-action-buttons";
 import { NotesMobileStats } from "@/components/notes/notes-mobile-hero";
 import { getNoteThumbnailTheme } from "@/lib/note-thumbnail-theme";
 import { cn } from "@/lib/utils";
-import { getSettings } from "@/lib/keystatic-data";
+import { getSettings, getSocials } from "@/lib/keystatic-data";
 import { SITE_CONFIG } from "@/config/constants";
+import { ShareButtons } from "@/components/notes/share-buttons";
+import { NotesConnectCard } from "@/components/notes/notes-connect-card";
+import { NotesSharePopup } from "@/components/notes/notes-share-popup";
 
 export const metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
@@ -64,6 +67,10 @@ export const metadata = {
 
 export default function NotesIndexPage() {
   const settings = getSettings();
+  const socials = getSocials();
+  const notesUrl = `${SITE_CONFIG.url}/notes`;
+  const whatsappUrl = SITE_CONFIG.links.whatsapp;
+  const linkedinUrl = socials?.linkedin || SITE_CONFIG.links.linkedin;
   const notes = getAllNotes();
   const topics = getNoteTopics();
   const indexableNotes = notes.filter(
@@ -238,6 +245,28 @@ export default function NotesIndexPage() {
           />
         )}
       </section>
+
+      {settings.showShareButtons && (
+        <div className="pt-4 border-t border-border/60 print:hidden">
+          <ShareButtons
+            title="Digital Notes & Tutorials | Prahlad Inala"
+            url={notesUrl}
+          />
+        </div>
+      )}
+
+      <NotesConnectCard
+        whatsappUrl={whatsappUrl}
+        description="Have a question, feedback, or topic request? Message me directly on WhatsApp."
+      />
+
+      <NotesSharePopup
+        title="Digital Notes & Tutorials"
+        url={notesUrl}
+        whatsappUrl={whatsappUrl}
+        linkedinUrl={linkedinUrl}
+        promptHeading="Enjoying Digital Notes?"
+      />
     </div>
   );
 }

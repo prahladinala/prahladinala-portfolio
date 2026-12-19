@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Fuse from "fuse.js";
@@ -31,6 +31,11 @@ import { STORAGE_KEYS } from "@/config/constants";
 import { getBookmarkedNotes } from "@/lib/notes-bookmarks";
 import { getNoteThumbnailTheme } from "@/lib/note-thumbnail-theme";
 import { triggerHaptic } from "@/lib/notes-pwa";
+import {
+  popOverlayAndNavigate,
+  useBackButtonClose,
+  useVisualViewportBounds,
+} from "@/lib/overlay-history";
 import { cn } from "@/lib/utils";
 import type { NoteMeta } from "@/lib/mdx";
 
@@ -54,7 +59,9 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
   const [tagQuery, setTagQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [expandedTopic, setExpandedTopic] = useState<string | null>(null);
+  const viewportBounds = useVisualViewportBounds(topicsOpen || searchOpen);
   const [bookmarkCount, setBookmarkCount] = useState(0);
   const [completedNotes, setCompletedNotes] = useState<string[]>([]);
 
@@ -127,10 +134,13 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
 
   const navigateAndClose = (href: string) => {
     triggerHaptic(6);
+    popOverlayAndNavigate(() => router.push(href));
     setTopicsOpen(false);
     setSearchOpen(false);
-    router.push(href);
   };
+
+  useBackButtonClose(topicsOpen, () => setTopicsOpen(false));
+  useBackButtonClose(searchOpen, () => setSearchOpen(false));
 
   const isHomeActive = pathname === "/notes";
   const isSavedActive =
@@ -255,6 +265,14 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
         <SheetContent
           side="bottom"
           showCloseButton={false}
+          style={
+            viewportBounds && viewportBounds.keyboardOffset > 0
+              ? {
+                  bottom: `${viewportBounds.keyboardOffset}px`,
+                  maxHeight: `${Math.max(260, viewportBounds.height - 16)}px`,
+                }
+              : undefined
+          }
           className="rounded-t-3xl max-h-[82dvh] flex flex-col pb-[env(safe-area-inset-bottom)] px-0 gap-0"
         >
           <button
@@ -587,38 +605,51 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
         </SheetContent>
       </Sheet>
 
-      {/* Instant Search Bottom Sheet */}
+      {/* Keyboard-aware Instant Search Sheet (pinned to top so live results sit above soft keyboard) */}
       <Sheet open={searchOpen} onOpenChange={setSearchOpen}>
         <SheetContent
-          side="bottom"
+          side="top"
           showCloseButton={false}
-          className="rounded-t-3xl h-[76dvh] max-h-[calc(100dvh-2rem)] flex flex-col pb-[env(safe-area-inset-bottom)] px-0 gap-0"
+          style={
+            viewportBounds
+              ? {
+                  top: `${viewportBounds.top}px`,
+                  height: `${viewportBounds.height}px`,
+                  maxHeight: `${viewportBounds.height}px`,
+                }
+              : undefined
+          }
+          className="inset-x-0 top-0 h-[100dvh] max-h-[100dvh] flex flex-col pt-[env(safe-area-inset-top)] pb-0 px-0 gap-0 border-b border-border/60 rounded-none"
         >
-          <button
-            type="button"
-            aria-label="Dismiss search panel"
-            onClick={() => setSearchOpen(false)}
-            className="w-full pt-2.5 pb-1 flex justify-center cursor-pointer shrink-0"
-          >
-            <span className="w-10 h-1 rounded-full bg-border block" />
-          </button>
-          <SheetHeader className="px-4 pb-3 pt-1.5 border-b border-border/60 shrink-0">
+          <SheetHeader className="px-4 py-3 border-b border-border/60 shrink-0 bg-background/95 backdrop-blur-md">
             <SheetTitle className="sr-only">Search Digital Notes</SheetTitle>
-            <div className="flex items-center gap-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                searchInputRef.current?.blur();
+              }}
+              className="flex items-center gap-2"
+            >
               <div className="relative flex items-center flex-1 min-w-0">
                 <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 pointer-events-none" />
                 <input
-                  type="text"
+                  ref={searchInputRef}
+                  type="search"
+                  inputMode="search"
+                  enterKeyHint="search"
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search notes, topics, tags..."
-                  className="w-full h-10 pl-10 pr-9 text-sm rounded-xl bg-muted/60 border border-border focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full h-10 pl-10 pr-9 text-sm rounded-xl bg-muted/60 border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery("")}
+                    onClick={() => {
+                      setSearchQuery("");
+                      searchInputRef.current?.focus();
+                    }}
                     aria-label="Clear search query"
                     className="absolute right-2.5 w-6 h-6 rounded-full bg-background/80 text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer"
                   >
@@ -637,10 +668,25 @@ export function NotesBottomNav({ topics, allNotes }: NotesBottomNavProps) {
               >
                 <X className="w-4 h-4" />
               </button>
+            </form>
+            <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground px-0.5 tabular-nums">
+              <span>
+                {searchQuery.trim()
+                  ? `${searchResults.length} ${searchResults.length === 1 ? "match" : "matches"}`
+                  : "Recent guides"}
+              </span>
+              <span>Tap result to open</span>
             </div>
           </SheetHeader>
 
-          <div className="overflow-y-auto px-4 py-3 space-y-2 flex-1">
+          <div
+            onTouchMove={() => {
+              if (document.activeElement === searchInputRef.current) {
+                searchInputRef.current?.blur();
+              }
+            }}
+            className="overflow-y-auto px-4 py-3 space-y-2 flex-1 min-h-0 overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
             {searchResults.length === 0 ? (
               <p className="text-center text-sm text-muted-foreground py-12">
                 No notes matching &ldquo;{searchQuery}&rdquo;.

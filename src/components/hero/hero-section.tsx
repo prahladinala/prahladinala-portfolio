@@ -5,6 +5,7 @@ import { TypingEffect } from "./typing-effect";
 import { FloatingBlobs } from "./floating-blobs";
 import { ArrowRight, FileText } from "lucide-react";
 import { WhatsApp } from "@/components/icons";
+import { SITE_CONFIG } from "@/config/constants";
 import { getSettings } from "@/lib/keystatic-data";
 
 export function HeroSection() {
@@ -60,7 +61,7 @@ export function HeroSection() {
             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <a
-            href="https://wa.me/917396170742?text=Hi%20Prahlad%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect!"
+            href={SITE_CONFIG.links.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(

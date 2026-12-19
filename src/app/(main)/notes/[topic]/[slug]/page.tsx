@@ -45,7 +45,8 @@ import { ShareButtons } from "@/components/notes/share-buttons";
 import { GiscusComments } from "@/components/notes/giscus-comments";
 import { Edit3 } from "lucide-react";
 import { getRelatedNotes } from "@/lib/mdx";
-import { getSettings } from "@/lib/keystatic-data";
+import { getSettings, getSocials } from "@/lib/keystatic-data";
+import { NotesConnectCard } from "@/components/notes/notes-connect-card";
 import { SITE_CONFIG } from "@/config/constants";
 import { ReadingProgress } from "@/components/reading-progress";
 import { ScrollToTop } from "@/components/scroll-to-top";
@@ -166,6 +167,9 @@ export default async function NotePage({
     currentIndex < topicNotes.length - 1 ? topicNotes[currentIndex + 1] : null;
 
   const settings = getSettings();
+  const socials = getSocials();
+  const whatsappUrl = SITE_CONFIG.links.whatsapp;
+  const linkedinUrl = socials?.linkedin || SITE_CONFIG.links.linkedin;
 
   const options = {
     mdxOptions: {
@@ -583,6 +587,9 @@ export default async function NotePage({
             </a>
           </div>
 
+          {/* Connect Section */}
+          <NotesConnectCard whatsappUrl={whatsappUrl} />
+
           {/* Comments */}
           {settings.showComments && <GiscusComments />}
         </article>
@@ -590,7 +597,12 @@ export default async function NotePage({
         {settings.showTableOfContents && <TableOfContents />}
       </div>
       <ScrollToTop />
-      <NotesSharePopup title={note.meta.title} url={canonicalUrl} />
+      <NotesSharePopup
+        title={note.meta.title}
+        url={canonicalUrl}
+        whatsappUrl={whatsappUrl}
+        linkedinUrl={linkedinUrl}
+      />
     </>
   );
 }

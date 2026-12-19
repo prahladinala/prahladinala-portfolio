@@ -14,8 +14,10 @@ export const SITE_CONFIG = {
   ],
   twitterHandle: "@prahladinala",
   links: {
-    github: "https://github.com/Prahlad",
-    linkedin: "https://linkedin.com/in/prahlad",
+    github: "https://github.com/prahladinala",
+    linkedin: "https://www.linkedin.com/in/prahladinala",
+    whatsapp:
+      "https://wa.me/917396170742?text=Hi%20Prahlad%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect!",
   },
 };
 

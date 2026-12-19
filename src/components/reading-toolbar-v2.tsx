@@ -31,6 +31,7 @@ import {
 } from "@/lib/notes-bookmarks";
 import { generateNoteA4Pdf } from "@/lib/notes-pdf";
 import { triggerHaptic } from "@/lib/notes-pwa";
+import { useBackButtonClose } from "@/lib/overlay-history";
 import { toast } from "@/components/ui/toast";
 import {
   Dialog,
@@ -76,6 +77,9 @@ export function ReadingToolbar({
     save: (filename: string) => void;
   } | null>(null);
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
+
+  useBackButtonClose(pdfModalOpen, () => setPdfModalOpen(false));
+  useBackButtonClose(errorModalOpen, () => setErrorModalOpen(false));
 
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
